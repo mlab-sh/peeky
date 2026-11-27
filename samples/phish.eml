@@ -1,0 +1,21 @@
+Authentication-Results: mx.example.net; spf=fail smtp.mailfrom=evil.ru; dkim=none; dmarc=fail header.from=paypal.com
+Return-Path: <bounce@evil.ru>
+From: "service@paypal.com" <alerte@paypa1-secure.ru>
+Reply-To: support@collect-data.xyz
+Subject: =?utf-8?B?Q29tcHRlIHN1c3BlbmR1?=
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="B1"
+
+--B1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Votre compte est suspendu.</p><a href=3D"https://login.paypa1-secure.ru/x">www.p=
+aypal.com</a> <a href=3D"http://192.168.4.20/pay">ici</a>
+--B1
+Content-Type: application/octet-stream; name="facture.pdf.exe"
+Content-Disposition: attachment; filename="facture.pdf.exe"
+Content-Transfer-Encoding: base64
+
+TVqQAAMAAAAEAAAA
+--B1--

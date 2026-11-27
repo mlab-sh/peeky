@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Peeky — analyse d'e-mail</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    #drop { border: 2px dashed #888; border-radius: 8px; padding: 2rem; text-align: center; }
+    #drop.over { background: #8882; }
+    .verdict { font-size: 1.3rem; font-weight: 600; margin-top: 1.5rem; }
+    .danger { color: #c0392b; } .suspect { color: #d68910; } .ok { color: #1e8449; }
+    li { margin: .3rem 0; } li.high::marker { content: "⛔ "; } li.warn::marker { content: "⚠️ "; } li.ok::marker { content: "✅ "; }
+  </style>
+</head>
+<body>
+  <h1>Peeky</h1>
+  <p>Déposez un fichier <code>.eml</code> (dans Gmail : ⋮ → « Télécharger le message » ; Outlook : Enregistrer sous). Rien ne quitte votre navigateur.</p>
+  <label id="drop">Glisser le fichier ici ou <input type="file" id="file" accept=".eml,message/rfc822"></label>
+  <div id="out"></div>
+  <script type="module" src="analyze.js"></script>
+</body>
+</html>

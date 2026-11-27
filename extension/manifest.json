@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Peeky",
+  "version": "0.1.0",
+  "description": "Analyse un fichier .eml et signale les indices de phishing. Tout reste en local.",
+  "action": { "default_title": "Analyser un e-mail (.eml)" },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "peeky@local",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}
