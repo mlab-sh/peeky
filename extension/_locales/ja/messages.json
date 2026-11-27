@@ -1,0 +1,161 @@
+{
+  "extName": {
+    "message": "Peeky – このメールは安全？"
+  },
+  "extDescription": {
+    "message": "Peeky は開いたメールをチェックし、詐欺のようなメールをわかりやすい言葉で知らせます。すべてあなたのパソコンの中で完結します。"
+  },
+  "verdict_danger": {
+    "message": "このメールは危険な可能性があります"
+  },
+  "verdict_suspect": {
+    "message": "このメールには注意してください"
+  },
+  "verdict_ok": {
+    "message": "警告サインは見つかりませんでした"
+  },
+  "verdict_error": {
+    "message": "Peeky はこのメールを確認できませんでした"
+  },
+  "seeWhy": {
+    "message": "理由を見る"
+  },
+  "dropHint": {
+    "message": "メールファイル (.eml) をここにドロップするか、選択してください。データは外部に送信されません。"
+  },
+  "f_auth_ok": {
+    "message": "送信者の身元が確認されました"
+  },
+  "f_auth_unknown": {
+    "message": "このメールを本当に送った人を確認できませんでした"
+  },
+  "f_spf_fail": {
+    "message": "このアドレスから送信する権限のないサーバーから送られています"
+  },
+  "f_dkim_fail": {
+    "message": "デジタル署名がないか壊れています：偽造または改ざんされた可能性があります"
+  },
+  "f_dmarc_fail": {
+    "message": "送信者の実際の組織はこのメールを認めていません"
+  },
+  "f_from_missing": {
+    "message": "送信者のアドレスがないか無効です"
+  },
+  "f_from_lookalike": {
+    "message": "送信者のアドレスに紛らわしい文字が使われています ($1)"
+  },
+  "f_display_spoof": {
+    "message": "$1 からのように見せかけていますが、実際は $2 からです"
+  },
+  "f_return_path": {
+    "message": "表示されている $2 ではなく、$1 から送信されています"
+  },
+  "f_reply_to": {
+    "message": "返信すると、送信者ではなく $1 に届きます"
+  },
+  "f_link_ip": {
+    "message": "リンク先が本物のサイトではなく数字だけのアドレス ($1) です"
+  },
+  "f_link_lookalike": {
+    "message": "リンク先が紛らわしい文字のサイト ($1) です"
+  },
+  "f_link_mismatch": {
+    "message": "リンクは $1 と表示されていますが、実際は $2 に移動します"
+  },
+  "f_attachment": {
+    "message": "添付ファイル $1 は、パソコンの感染やパスワードの盗難によく使われる種類です"
+  },
+  "setup_title": {
+    "message": "Peeky へようこそ"
+  },
+  "setup_lang": {
+    "message": "言語を選択"
+  },
+  "setup_next": {
+    "message": "続ける"
+  },
+  "setup_back": {
+    "message": "戻る"
+  },
+  "setup_prefs": {
+    "message": "設定"
+  },
+  "setup_showSafe": {
+    "message": "安全なメールにもカードを表示する"
+  },
+  "setup_showSafe_hint": {
+    "message": "オフにすると、問題がありそうなときだけ Peeky が知らせます。"
+  },
+  "setup_done": {
+    "message": "準備完了"
+  },
+  "setup_done_text": {
+    "message": "Gmail でメールを開くと、Peeky がメッセージのすぐ上に判定を表示します。"
+  },
+  "setup_openGmail": {
+    "message": "Gmail を開く"
+  },
+  "privacy": {
+    "message": "Peeky はブラウザの中だけでメールを読みます。どこにも送信されることはありません。"
+  },
+  "step": {
+    "message": "ステップ $1 / $2"
+  },
+  "setup_theme": {
+    "message": "外観"
+  },
+  "theme_light": {
+    "message": "ライト"
+  },
+  "theme_dark": {
+    "message": "ダーク"
+  },
+  "checking": {
+    "message": "このメールを確認中…"
+  },
+  "step_lang": {
+    "message": "言語"
+  },
+  "step_prefs": {
+    "message": "設定"
+  },
+  "step_ready": {
+    "message": "完了"
+  },
+  "f_own_message": {
+    "message": "このメールはあなたが送信したものです"
+  },
+  "f_dmarc_missing": {
+    "message": "送信者の組織はなりすまし対策を有効にしていません（軽微）"
+  },
+  "expert_details": {
+    "message": "技術的な詳細"
+  },
+  "setup_expert": {
+    "message": "エキスパートモード"
+  },
+  "setup_expert_hint": {
+    "message": "各判定の技術的な詳細（認証結果、ヘッダー、リンク）を表示します。"
+  },
+  "menu_scan": {
+    "message": "メールファイルをスキャン"
+  },
+  "menu_scan_hint": {
+    "message": "他のメールボックスのメール用 (.eml)"
+  },
+  "menu_settings": {
+    "message": "設定"
+  },
+  "menu_settings_hint": {
+    "message": "言語、外観、エキスパートモード"
+  },
+  "menu_status": {
+    "message": "Gmail で有効"
+  },
+  "setup_close": {
+    "message": "タブを閉じる"
+  },
+  "setup_anytime": {
+    "message": "設定はいつでも変更できます。ブラウザのツールバーにある Peeky のアイコンをクリックしてください。"
+  }
+}

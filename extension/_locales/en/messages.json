@@ -1,0 +1,161 @@
+{
+  "extName": {
+    "message": "Peeky – Is this email safe?"
+  },
+  "extDescription": {
+    "message": "Peeky checks the emails you open and warns you in plain words when one looks like a scam. Everything stays on your computer."
+  },
+  "verdict_danger": {
+    "message": "This email looks dangerous"
+  },
+  "verdict_suspect": {
+    "message": "Be careful with this email"
+  },
+  "verdict_ok": {
+    "message": "No warning signs found"
+  },
+  "verdict_error": {
+    "message": "Peeky couldn't check this email"
+  },
+  "seeWhy": {
+    "message": "See why"
+  },
+  "dropHint": {
+    "message": "Drop an email file (.eml) here, or pick one. Nothing leaves your computer."
+  },
+  "f_auth_ok": {
+    "message": "The sender's identity was confirmed"
+  },
+  "f_auth_unknown": {
+    "message": "We couldn't confirm who really sent this email"
+  },
+  "f_spf_fail": {
+    "message": "It was sent from a server that isn't allowed to send for this address"
+  },
+  "f_dkim_fail": {
+    "message": "Its digital seal is missing or broken: it may have been forged or changed"
+  },
+  "f_dmarc_fail": {
+    "message": "The sender's real organization doesn't vouch for this email"
+  },
+  "f_from_missing": {
+    "message": "The sender's address is missing or invalid"
+  },
+  "f_from_lookalike": {
+    "message": "The sender's address uses look-alike letters ($1)"
+  },
+  "f_display_spoof": {
+    "message": "It pretends to come from $1 but really comes from $2"
+  },
+  "f_return_path": {
+    "message": "It was sent by $1, not by $2 as shown"
+  },
+  "f_reply_to": {
+    "message": "If you reply, your answer goes to $1, not to the sender"
+  },
+  "f_link_ip": {
+    "message": "A link leads to a bare number address ($1) instead of a real website"
+  },
+  "f_link_lookalike": {
+    "message": "A link leads to a site with look-alike letters ($1)"
+  },
+  "f_link_mismatch": {
+    "message": "A link shows $1 but actually takes you to $2"
+  },
+  "f_attachment": {
+    "message": "The attached file $1 is a kind often used to infect computers or steal passwords"
+  },
+  "setup_title": {
+    "message": "Welcome to Peeky"
+  },
+  "setup_lang": {
+    "message": "Choose your language"
+  },
+  "setup_next": {
+    "message": "Continue"
+  },
+  "setup_back": {
+    "message": "Back"
+  },
+  "setup_prefs": {
+    "message": "Your preferences"
+  },
+  "setup_showSafe": {
+    "message": "Also show a card on safe emails"
+  },
+  "setup_showSafe_hint": {
+    "message": "When off, Peeky only speaks up when something looks wrong."
+  },
+  "setup_done": {
+    "message": "You're all set"
+  },
+  "setup_done_text": {
+    "message": "Open an email in Gmail: Peeky shows its verdict right above the message."
+  },
+  "setup_openGmail": {
+    "message": "Open Gmail"
+  },
+  "privacy": {
+    "message": "Peeky reads your emails only inside your browser. Nothing is ever sent anywhere."
+  },
+  "step": {
+    "message": "Step $1 of $2"
+  },
+  "setup_theme": {
+    "message": "Appearance"
+  },
+  "theme_light": {
+    "message": "Light"
+  },
+  "theme_dark": {
+    "message": "Dark"
+  },
+  "checking": {
+    "message": "Checking this email…"
+  },
+  "step_lang": {
+    "message": "Language"
+  },
+  "step_prefs": {
+    "message": "Preferences"
+  },
+  "step_ready": {
+    "message": "Ready"
+  },
+  "f_own_message": {
+    "message": "You sent this email yourself"
+  },
+  "f_dmarc_missing": {
+    "message": "The sender's organization hasn't turned on protection against impersonation (minor)"
+  },
+  "expert_details": {
+    "message": "Technical details"
+  },
+  "setup_expert": {
+    "message": "Expert mode"
+  },
+  "setup_expert_hint": {
+    "message": "Shows the technical details behind each verdict (authentication results, headers, links)."
+  },
+  "menu_scan": {
+    "message": "Scan an email file"
+  },
+  "menu_scan_hint": {
+    "message": "For emails from any other mailbox (.eml)"
+  },
+  "menu_settings": {
+    "message": "Settings"
+  },
+  "menu_settings_hint": {
+    "message": "Language, appearance, expert mode"
+  },
+  "menu_status": {
+    "message": "Active on Gmail"
+  },
+  "setup_close": {
+    "message": "Close this tab"
+  },
+  "setup_anytime": {
+    "message": "You can change these settings anytime: click the Peeky icon in your browser's toolbar."
+  }
+}

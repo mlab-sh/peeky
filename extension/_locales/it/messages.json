@@ -1,0 +1,161 @@
+{
+  "extName": {
+    "message": "Peeky – Questa email è sicura?"
+  },
+  "extDescription": {
+    "message": "Peeky controlla le email che apri e ti avvisa con parole semplici quando una sembra una truffa. Tutto resta sul tuo computer."
+  },
+  "verdict_danger": {
+    "message": "Questa email sembra pericolosa"
+  },
+  "verdict_suspect": {
+    "message": "Attenzione a questa email"
+  },
+  "verdict_ok": {
+    "message": "Nessun segnale di allarme"
+  },
+  "verdict_error": {
+    "message": "Peeky non è riuscito a controllare questa email"
+  },
+  "seeWhy": {
+    "message": "Scopri perché"
+  },
+  "dropHint": {
+    "message": "Trascina qui un file email (.eml) oppure scegline uno. Nulla lascia il tuo computer."
+  },
+  "f_auth_ok": {
+    "message": "L'identità del mittente è stata confermata"
+  },
+  "f_auth_unknown": {
+    "message": "Non siamo riusciti a confermare chi ha davvero inviato questa email"
+  },
+  "f_spf_fail": {
+    "message": "È stata inviata da un server non autorizzato a scrivere per questo indirizzo"
+  },
+  "f_dkim_fail": {
+    "message": "Il suo sigillo digitale manca o è rotto: potrebbe essere stata falsificata o modificata"
+  },
+  "f_dmarc_fail": {
+    "message": "La vera organizzazione del mittente non riconosce questa email"
+  },
+  "f_from_missing": {
+    "message": "L'indirizzo del mittente manca o non è valido"
+  },
+  "f_from_lookalike": {
+    "message": "L'indirizzo del mittente usa lettere che ne imitano altre ($1)"
+  },
+  "f_display_spoof": {
+    "message": "Finge di venire da $1 ma in realtà viene da $2"
+  },
+  "f_return_path": {
+    "message": "È stata inviata da $1, non da $2 come mostrato"
+  },
+  "f_reply_to": {
+    "message": "Se rispondi, la tua risposta va a $1, non al mittente"
+  },
+  "f_link_ip": {
+    "message": "Un link porta a un indirizzo numerico ($1) invece che a un vero sito"
+  },
+  "f_link_lookalike": {
+    "message": "Un link porta a un sito con lettere ingannevoli ($1)"
+  },
+  "f_link_mismatch": {
+    "message": "Un link mostra $1 ma in realtà ti porta su $2"
+  },
+  "f_attachment": {
+    "message": "L'allegato $1 è di un tipo spesso usato per infettare computer o rubare password"
+  },
+  "setup_title": {
+    "message": "Benvenuto in Peeky"
+  },
+  "setup_lang": {
+    "message": "Scegli la tua lingua"
+  },
+  "setup_next": {
+    "message": "Continua"
+  },
+  "setup_back": {
+    "message": "Indietro"
+  },
+  "setup_prefs": {
+    "message": "Le tue preferenze"
+  },
+  "setup_showSafe": {
+    "message": "Mostra una scheda anche sulle email sicure"
+  },
+  "setup_showSafe_hint": {
+    "message": "Se disattivato, Peeky interviene solo quando qualcosa non va."
+  },
+  "setup_done": {
+    "message": "Tutto pronto"
+  },
+  "setup_done_text": {
+    "message": "Apri un'email in Gmail: Peeky mostra il suo verdetto proprio sopra il messaggio."
+  },
+  "setup_openGmail": {
+    "message": "Apri Gmail"
+  },
+  "privacy": {
+    "message": "Peeky legge le tue email solo nel tuo browser. Nulla viene mai inviato altrove."
+  },
+  "step": {
+    "message": "Passo $1 di $2"
+  },
+  "setup_theme": {
+    "message": "Aspetto"
+  },
+  "theme_light": {
+    "message": "Chiaro"
+  },
+  "theme_dark": {
+    "message": "Scuro"
+  },
+  "checking": {
+    "message": "Controllo dell'email in corso…"
+  },
+  "step_lang": {
+    "message": "Lingua"
+  },
+  "step_prefs": {
+    "message": "Preferenze"
+  },
+  "step_ready": {
+    "message": "Pronto"
+  },
+  "f_own_message": {
+    "message": "Hai inviato tu questa email"
+  },
+  "f_dmarc_missing": {
+    "message": "L'organizzazione del mittente non ha attivato la protezione contro l'impersonificazione (minore)"
+  },
+  "expert_details": {
+    "message": "Dettagli tecnici"
+  },
+  "setup_expert": {
+    "message": "Modalità esperto"
+  },
+  "setup_expert_hint": {
+    "message": "Mostra i dettagli tecnici dietro ogni verdetto (autenticazione, intestazioni, link)."
+  },
+  "menu_scan": {
+    "message": "Analizza un file email"
+  },
+  "menu_scan_hint": {
+    "message": "Per email da qualsiasi altra casella (.eml)"
+  },
+  "menu_settings": {
+    "message": "Impostazioni"
+  },
+  "menu_settings_hint": {
+    "message": "Lingua, aspetto, modalità esperto"
+  },
+  "menu_status": {
+    "message": "Attivo su Gmail"
+  },
+  "setup_close": {
+    "message": "Chiudi la scheda"
+  },
+  "setup_anytime": {
+    "message": "Puoi cambiare queste impostazioni in qualsiasi momento: fai clic sull'icona di Peeky nella barra degli strumenti del browser."
+  }
+}

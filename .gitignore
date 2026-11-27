@@ -1,0 +1,2 @@
+# The global "Icon?" rule (macOS Icon\r files) also matches icons/ on case-insensitive disks.
+!icons/

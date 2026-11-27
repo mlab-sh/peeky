@@ -1,0 +1,161 @@
+{
+  "extName": {
+    "message": "Peeky – 这封邮件安全吗？"
+  },
+  "extDescription": {
+    "message": "Peeky 会检查你打开的邮件，并在邮件看起来像诈骗时用通俗的话提醒你。一切都留在你的电脑上。"
+  },
+  "verdict_danger": {
+    "message": "这封邮件看起来很危险"
+  },
+  "verdict_suspect": {
+    "message": "请小心这封邮件"
+  },
+  "verdict_ok": {
+    "message": "未发现可疑迹象"
+  },
+  "verdict_error": {
+    "message": "Peeky 无法检查这封邮件"
+  },
+  "seeWhy": {
+    "message": "查看原因"
+  },
+  "dropHint": {
+    "message": "将邮件文件 (.eml) 拖到这里，或选择一个文件。任何内容都不会离开你的电脑。"
+  },
+  "f_auth_ok": {
+    "message": "发件人身份已确认"
+  },
+  "f_auth_unknown": {
+    "message": "无法确认这封邮件的真实发件人"
+  },
+  "f_spf_fail": {
+    "message": "它来自一台无权代表该地址发信的服务器"
+  },
+  "f_dkim_fail": {
+    "message": "它的数字印章缺失或已损坏：可能被伪造或篡改"
+  },
+  "f_dmarc_fail": {
+    "message": "发件人的真实机构不认可这封邮件"
+  },
+  "f_from_missing": {
+    "message": "发件人地址缺失或无效"
+  },
+  "f_from_lookalike": {
+    "message": "发件人地址使用了以假乱真的字符 ($1)"
+  },
+  "f_display_spoof": {
+    "message": "它假装来自 $1，实际上来自 $2"
+  },
+  "f_return_path": {
+    "message": "它由 $1 发送，而不是显示的 $2"
+  },
+  "f_reply_to": {
+    "message": "如果你回复，回复会发给 $1，而不是发件人"
+  },
+  "f_link_ip": {
+    "message": "一个链接指向纯数字地址 ($1)，而不是真正的网站"
+  },
+  "f_link_lookalike": {
+    "message": "一个链接指向使用以假乱真字符的网站 ($1)"
+  },
+  "f_link_mismatch": {
+    "message": "一个链接显示为 $1，实际却会带你去 $2"
+  },
+  "f_attachment": {
+    "message": "附件 $1 属于常被用来感染电脑或窃取密码的文件类型"
+  },
+  "setup_title": {
+    "message": "欢迎使用 Peeky"
+  },
+  "setup_lang": {
+    "message": "选择你的语言"
+  },
+  "setup_next": {
+    "message": "继续"
+  },
+  "setup_back": {
+    "message": "返回"
+  },
+  "setup_prefs": {
+    "message": "你的偏好"
+  },
+  "setup_showSafe": {
+    "message": "安全的邮件也显示卡片"
+  },
+  "setup_showSafe_hint": {
+    "message": "关闭后，Peeky 只会在发现问题时提醒你。"
+  },
+  "setup_done": {
+    "message": "一切就绪"
+  },
+  "setup_done_text": {
+    "message": "在 Gmail 中打开邮件：Peeky 会在邮件正上方显示判断结果。"
+  },
+  "setup_openGmail": {
+    "message": "打开 Gmail"
+  },
+  "privacy": {
+    "message": "Peeky 只在你的浏览器中读取邮件，绝不会发送到任何地方。"
+  },
+  "step": {
+    "message": "第 $1 步，共 $2 步"
+  },
+  "setup_theme": {
+    "message": "外观"
+  },
+  "theme_light": {
+    "message": "浅色"
+  },
+  "theme_dark": {
+    "message": "深色"
+  },
+  "checking": {
+    "message": "正在检查这封邮件…"
+  },
+  "step_lang": {
+    "message": "语言"
+  },
+  "step_prefs": {
+    "message": "偏好"
+  },
+  "step_ready": {
+    "message": "就绪"
+  },
+  "f_own_message": {
+    "message": "这封邮件是你自己发送的"
+  },
+  "f_dmarc_missing": {
+    "message": "发件人所在机构未启用防冒充保护（次要）"
+  },
+  "expert_details": {
+    "message": "技术详情"
+  },
+  "setup_expert": {
+    "message": "专家模式"
+  },
+  "setup_expert_hint": {
+    "message": "显示每个判断背后的技术细节（身份验证结果、邮件头、链接）。"
+  },
+  "menu_scan": {
+    "message": "扫描邮件文件"
+  },
+  "menu_scan_hint": {
+    "message": "适用于其他邮箱的邮件 (.eml)"
+  },
+  "menu_settings": {
+    "message": "设置"
+  },
+  "menu_settings_hint": {
+    "message": "语言、外观、专家模式"
+  },
+  "menu_status": {
+    "message": "已在 Gmail 中启用"
+  },
+  "setup_close": {
+    "message": "关闭此标签页"
+  },
+  "setup_anytime": {
+    "message": "你可以随时更改这些设置：点击浏览器工具栏中的 Peeky 图标。"
+  }
+}

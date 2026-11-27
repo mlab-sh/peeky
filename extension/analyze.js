@@ -1,22 +1,17 @@
 import { analyze } from './eml.js';
+import { getSettings, loadT, localize } from './i18n.js';
 
 const out = document.getElementById('out');
 const drop = document.getElementById('drop');
-const LABEL = { danger: 'Dangereux', suspect: 'Suspect', ok: 'Aucun signal évident' };
+const settings = await getSettings();
+const t = await loadT(settings.lang);
+document.getElementById('hint').textContent = t('dropHint');
+document.documentElement.lang = settings.lang.replace('_', '-');
+document.documentElement.dataset.theme = settings.theme;
 
-const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text, className: cls || '' });
-
-// Email content is untrusted: only ever written through textContent.
 async function run(file) {
-  if (!file) return;
-  const r = analyze(await file.text());
-  const ul = el('ul');
-  for (const f of r.findings) ul.append(el('li', f.msg, f.level));
-  out.replaceChildren(
-    el('div', `${LABEL[r.verdict]} (score ${r.score})`, `verdict ${r.verdict}`),
-    el('p', `De : ${r.from}  —  Objet : ${r.subject}`),
-    ul,
-  );
+  // Always show the card here, even for safe emails: the user asked for a verdict.
+  if (file) out.replaceChildren(peekyReport(localize(analyze(await file.text()), t, { ...settings, showSafe: true })));
 }
 
 document.getElementById('file').addEventListener('change', e => run(e.target.files[0]));

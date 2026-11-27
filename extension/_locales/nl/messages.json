@@ -1,0 +1,161 @@
+{
+  "extName": {
+    "message": "Peeky – Is deze e-mail veilig?"
+  },
+  "extDescription": {
+    "message": "Peeky controleert je e-mails en waarschuwt je in gewone woorden voor oplichting. Alles blijft op je computer."
+  },
+  "verdict_danger": {
+    "message": "Deze e-mail lijkt gevaarlijk"
+  },
+  "verdict_suspect": {
+    "message": "Wees voorzichtig met deze e-mail"
+  },
+  "verdict_ok": {
+    "message": "Geen waarschuwingssignalen gevonden"
+  },
+  "verdict_error": {
+    "message": "Peeky kon deze e-mail niet controleren"
+  },
+  "seeWhy": {
+    "message": "Waarom?"
+  },
+  "dropHint": {
+    "message": "Sleep hier een e-mailbestand (.eml) naartoe of kies er een. Er verlaat niets je computer."
+  },
+  "f_auth_ok": {
+    "message": "De identiteit van de afzender is bevestigd"
+  },
+  "f_auth_unknown": {
+    "message": "We konden niet bevestigen wie deze e-mail echt heeft verstuurd"
+  },
+  "f_spf_fail": {
+    "message": "Hij is verstuurd vanaf een server die niet namens dit adres mag versturen"
+  },
+  "f_dkim_fail": {
+    "message": "Het digitale zegel ontbreekt of is kapot: de e-mail kan vervalst of gewijzigd zijn"
+  },
+  "f_dmarc_fail": {
+    "message": "De echte organisatie van de afzender staat niet achter deze e-mail"
+  },
+  "f_from_missing": {
+    "message": "Het adres van de afzender ontbreekt of is ongeldig"
+  },
+  "f_from_lookalike": {
+    "message": "Het adres van de afzender gebruikt lettertekens die op andere lijken ($1)"
+  },
+  "f_display_spoof": {
+    "message": "Hij doet alsof hij van $1 komt, maar komt echt van $2"
+  },
+  "f_return_path": {
+    "message": "Hij is verstuurd door $1, niet door $2 zoals getoond"
+  },
+  "f_reply_to": {
+    "message": "Als je antwoordt, gaat je antwoord naar $1, niet naar de afzender"
+  },
+  "f_link_ip": {
+    "message": "Een link leidt naar een kaal nummeradres ($1) in plaats van een echte website"
+  },
+  "f_link_lookalike": {
+    "message": "Een link leidt naar een site met misleidende letters ($1)"
+  },
+  "f_link_mismatch": {
+    "message": "Een link toont $1 maar brengt je eigenlijk naar $2"
+  },
+  "f_attachment": {
+    "message": "De bijlage $1 is een bestandstype dat vaak wordt gebruikt om computers te besmetten of wachtwoorden te stelen"
+  },
+  "setup_title": {
+    "message": "Welkom bij Peeky"
+  },
+  "setup_lang": {
+    "message": "Kies je taal"
+  },
+  "setup_next": {
+    "message": "Doorgaan"
+  },
+  "setup_back": {
+    "message": "Terug"
+  },
+  "setup_prefs": {
+    "message": "Je voorkeuren"
+  },
+  "setup_showSafe": {
+    "message": "Ook een kaart tonen bij veilige e-mails"
+  },
+  "setup_showSafe_hint": {
+    "message": "Als dit uit staat, laat Peeky alleen van zich horen als er iets mis lijkt."
+  },
+  "setup_done": {
+    "message": "Klaar"
+  },
+  "setup_done_text": {
+    "message": "Open een e-mail in Gmail: Peeky toont zijn oordeel direct boven het bericht."
+  },
+  "setup_openGmail": {
+    "message": "Gmail openen"
+  },
+  "privacy": {
+    "message": "Peeky leest je e-mails alleen in je browser. Er wordt nooit iets verstuurd."
+  },
+  "step": {
+    "message": "Stap $1 van $2"
+  },
+  "setup_theme": {
+    "message": "Weergave"
+  },
+  "theme_light": {
+    "message": "Licht"
+  },
+  "theme_dark": {
+    "message": "Donker"
+  },
+  "checking": {
+    "message": "Deze e-mail wordt gecontroleerd…"
+  },
+  "step_lang": {
+    "message": "Taal"
+  },
+  "step_prefs": {
+    "message": "Voorkeuren"
+  },
+  "step_ready": {
+    "message": "Klaar"
+  },
+  "f_own_message": {
+    "message": "Je hebt deze e-mail zelf verstuurd"
+  },
+  "f_dmarc_missing": {
+    "message": "De organisatie van de afzender heeft geen bescherming tegen imitatie ingeschakeld (klein punt)"
+  },
+  "expert_details": {
+    "message": "Technische details"
+  },
+  "setup_expert": {
+    "message": "Expertmodus"
+  },
+  "setup_expert_hint": {
+    "message": "Toont de technische details achter elk oordeel (authenticatie, headers, links)."
+  },
+  "menu_scan": {
+    "message": "E-mailbestand controleren"
+  },
+  "menu_scan_hint": {
+    "message": "Voor e-mails uit een andere mailbox (.eml)"
+  },
+  "menu_settings": {
+    "message": "Instellingen"
+  },
+  "menu_settings_hint": {
+    "message": "Taal, weergave, expertmodus"
+  },
+  "menu_status": {
+    "message": "Actief in Gmail"
+  },
+  "setup_close": {
+    "message": "Tabblad sluiten"
+  },
+  "setup_anytime": {
+    "message": "Je kunt deze instellingen altijd wijzigen: klik op het Peeky-pictogram in de werkbalk van je browser."
+  }
+}
