@@ -184,5 +184,347 @@
   },
   "f_bimi_ok": {
     "message": "该品牌的标志已通过验证"
+  },
+  "f_brand_spoof": {
+    "message": "它自称来自 $1，但发送自不属于 $1 的 $2"
+  },
+  "f_brand_ok": {
+    "message": "它确实来自 $1"
+  },
+  "f_sender_lookalike": {
+    "message": "发件人地址使用了仿冒 $2 的 $1"
+  },
+  "f_link_brand_lookalike": {
+    "message": "一个链接指向仿冒 $2 的 $1"
+  },
+  "f_link_shortener": {
+    "message": "一个链接用短链接服务 ($1) 隐藏了真实目的地"
+  },
+  "f_link_free_host": {
+    "message": "一个链接指向 $1，这是常被用来制作假登录页面的免费托管服务"
+  },
+  "f_attachment_double": {
+    "message": "附件 $1 用伪造的文档扩展名隐藏了一个程序"
+  },
+  "f_attachment_rtlo": {
+    "message": "附件名称使用了隐藏字符来伪装真实类型：它实际上是 $1"
+  },
+  "f_attachment_fake_program": {
+    "message": "附件 $1 看起来像文档，实际上是一个程序"
+  },
+  "f_attachment_fake_html": {
+    "message": "附件 $1 看起来像文档，实际上是一个网页，常用于伪造登录表单"
+  },
+  "f_attachment_fake_archive": {
+    "message": "附件 $1 看起来像文档，实际上是一个压缩包"
+  },
+  "f_first_contact": {
+    "message": "这是你第一次收到该发件人的邮件"
+  },
+  "f_trusted_sender": {
+    "message": "该发件人在你的信任列表中"
+  },
+  "f_blocked_sender": {
+    "message": "$1 在你的屏蔽列表中"
+  },
+  "f_vip_spoof": {
+    "message": "它使用了 $1 的名字，但来自 $2，这不是其本人的地址"
+  },
+  "f_colleague_spoof": {
+    "message": "它使用了 $1 的名字，这位同事通常从 $2 发信"
+  },
+  "f_urgency": {
+    "message": "它催促你尽快行动"
+  },
+  "f_threat": {
+    "message": "它在威胁你（关闭账户、法律行动等）"
+  },
+  "f_credentials": {
+    "message": "它要求你登录或确认个人或付款信息"
+  },
+  "f_secrecy": {
+    "message": "它要求保密，或试图阻止你向他人核实"
+  },
+  "f_payment_change": {
+    "message": "它通知了新的银行账户：付款前务必电话确认"
+  },
+  "f_gift_card_scam": {
+    "message": "它要求你购买礼品卡并发送卡密，这是典型骗局"
+  },
+  "f_sextortion": {
+    "message": "这是索要加密货币的勒索邮件：不要付款，不要回复"
+  },
+  "f_crypto_address": {
+    "message": "它包含一个加密货币地址"
+  },
+  "f_zero_width": {
+    "message": "名称 $1 被隐藏字符拆开，用来欺骗过滤器"
+  },
+  "f_zero_width_text": {
+    "message": "其文本包含用来欺骗过滤器的隐藏字符"
+  },
+  "f_hidden_text": {
+    "message": "它包含一大段用来欺骗过滤器的隐藏文本"
+  },
+  "f_fake_reply": {
+    "message": "它看起来像是对你邮件的回复，但其实不是"
+  },
+  "f_image_only": {
+    "message": "整封邮件是一张图片，这是向过滤器隐藏文字的伎俩"
+  },
+  "f_callback_scam": {
+    "message": "它要求你就扣款或订阅拨打 $1：骗子以此通过电话行骗"
+  },
+  "f_custom_keyword": {
+    "message": "它包含你的一个警示关键词：$1"
+  },
+  "f_ai_intent": {
+    "message": "本地 AI 认为这封邮件是$1"
+  },
+  "intent_credential_theft": {
+    "message": "企图窃取你的密码"
+  },
+  "intent_payment_fraud": {
+    "message": "企图让你付款"
+  },
+  "intent_extortion": {
+    "message": "勒索"
+  },
+  "intent_malware": {
+    "message": "企图安装恶意软件"
+  },
+  "intent_other_scam": {
+    "message": "诈骗"
+  },
+  "opt_general": {
+    "message": "常规"
+  },
+  "opt_detections": {
+    "message": "检测"
+  },
+  "opt_lists": {
+    "message": "列表"
+  },
+  "opt_senders": {
+    "message": "已知发件人"
+  },
+  "opt_ai": {
+    "message": "本地 AI"
+  },
+  "opt_backup": {
+    "message": "备份"
+  },
+  "opt_detections_hint": {
+    "message": "选择 Peeky 对每项检查的反应。“默认”保持推荐级别。"
+  },
+  "lvl_default": {
+    "message": "默认"
+  },
+  "lvl_on": {
+    "message": "开"
+  },
+  "lvl_off": {
+    "message": "关"
+  },
+  "lvl_info": {
+    "message": "提示"
+  },
+  "lvl_warn": {
+    "message": "警告"
+  },
+  "lvl_high": {
+    "message": "强烈警告"
+  },
+  "grp_identity": {
+    "message": "发件人身份"
+  },
+  "grp_headers": {
+    "message": "邮件头与路径"
+  },
+  "grp_brand": {
+    "message": "品牌与仿冒"
+  },
+  "grp_links": {
+    "message": "链接"
+  },
+  "grp_attachments": {
+    "message": "附件"
+  },
+  "grp_content": {
+    "message": "邮件内容"
+  },
+  "grp_context": {
+    "message": "个人情境"
+  },
+  "grp_ai": {
+    "message": "本地 AI"
+  },
+  "opt_hiddenTextMin": {
+    "message": "隐藏文本：达到此字符数时警告"
+  },
+  "opt_imageOnlyMax": {
+    "message": "纯图片邮件：文字少于此字符数"
+  },
+  "list_trusted": {
+    "message": "信任的发件人"
+  },
+  "list_trusted_hint": {
+    "message": "你信任的地址或域名。经过验证的邮件只会显示提示，危险附件、链接和银行账户变更除外。"
+  },
+  "list_blocked": {
+    "message": "屏蔽的发件人"
+  },
+  "list_blocked_hint": {
+    "message": "始终标记为危险的地址或域名。"
+  },
+  "list_vip": {
+    "message": "受保护的人"
+  },
+  "list_vip_hint": {
+    "message": "骗子可能冒充的人，例如你的上司或会计。来自其他地址却使用其名字的邮件会被标记。"
+  },
+  "list_org": {
+    "message": "你所在组织的域名"
+  },
+  "list_org_hint": {
+    "message": "来自这些域名之外、使用同事名字的邮件会被标记。你自己地址的域名会自动包含在内。"
+  },
+  "list_keyword": {
+    "message": "警示关键词"
+  },
+  "list_keyword_hint": {
+    "message": "始终触发警告的词语或短语。"
+  },
+  "ph_value": {
+    "message": "地址或域名"
+  },
+  "ph_name": {
+    "message": "姓名"
+  },
+  "ph_email": {
+    "message": "电子邮件地址"
+  },
+  "ph_domain": {
+    "message": "domain.cn"
+  },
+  "ph_keyword": {
+    "message": "词语或短语"
+  },
+  "btn_add": {
+    "message": "添加"
+  },
+  "btn_remove": {
+    "message": "移除"
+  },
+  "btn_trust": {
+    "message": "信任"
+  },
+  "btn_block": {
+    "message": "屏蔽"
+  },
+  "btn_forget": {
+    "message": "忘记"
+  },
+  "btn_clear_senders": {
+    "message": "全部忘记"
+  },
+  "btn_export": {
+    "message": "导出"
+  },
+  "btn_import": {
+    "message": "导入"
+  },
+  "btn_reset": {
+    "message": "全部重置"
+  },
+  "senders_count": {
+    "message": "已记住 $1 个发件人"
+  },
+  "senders_search": {
+    "message": "搜索…"
+  },
+  "senders_empty": {
+    "message": "还没有发件人：在 Gmail 中打开几封邮件吧。"
+  },
+  "col_sender": {
+    "message": "发件人"
+  },
+  "col_first": {
+    "message": "首次出现"
+  },
+  "col_count": {
+    "message": "邮件数"
+  },
+  "ai_title": {
+    "message": "本地 AI 说明（实验功能）"
+  },
+  "ai_hint": {
+    "message": "使用 Chrome 内置的 AI（Gemini Nano），在你的电脑上运行：不会发送任何内容。它可以添加警告，但绝不会判定邮件安全。需要较新的 Chrome 和性能足够的电脑；模型（约 2 GB）只需下载一次。"
+  },
+  "ai_status_unavailable": {
+    "message": "此浏览器或电脑不可用。"
+  },
+  "ai_status_downloadable": {
+    "message": "可以下载。"
+  },
+  "ai_status_downloading": {
+    "message": "正在下载… $1%"
+  },
+  "ai_status_available": {
+    "message": "已就绪。"
+  },
+  "ai_download": {
+    "message": "下载模型"
+  },
+  "backup_hint": {
+    "message": "将设置、列表和已知发件人保存到文件，或从文件恢复。"
+  },
+  "confirm_reset": {
+    "message": "删除所有设置、列表和已知发件人？"
+  },
+  "confirm_clear": {
+    "message": "忘记所有已知发件人？"
+  },
+  "import_done": {
+    "message": "已导入。"
+  },
+  "import_error": {
+    "message": "此文件不是 Peeky 备份。"
+  },
+  "opt_cacheHours": {
+    "message": "记住结果（小时）"
+  },
+  "opt_cacheHours_hint": {
+    "message": "再次打开邮件时会立即显示判断结果。0 = 每次重新分析。更改检测或列表时会自动清除。"
+  },
+  "btn_clear_cache": {
+    "message": "清除已记住的结果"
+  },
+  "cache_cleared": {
+    "message": "已清除。"
+  },
+  "guard_title": {
+    "message": "注意：此链接看起来很危险"
+  },
+  "guard_dest": {
+    "message": "它实际指向"
+  },
+  "guard_back": {
+    "message": "返回安全位置"
+  },
+  "guard_open": {
+    "message": "仍然打开"
+  },
+  "opt_linkGuard": {
+    "message": "打开危险链接前显示警告页面"
+  },
+  "opt_linkGuard_hint": {
+    "message": "点击 Peeky 标记的链接时，会先告诉你原因。"
+  },
+  "lg_all": {
+    "message": "警告和强烈警告"
+  },
+  "lg_high": {
+    "message": "仅强烈警告"
   }
 }

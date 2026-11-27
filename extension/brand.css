@@ -31,3 +31,4 @@ button:hover, .btn:hover { background: var(--surface); }
 button.primary, .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 button.primary:hover, .btn.primary:hover { filter: brightness(1.08); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; } /* button styles above would otherwise override the hidden attribute */

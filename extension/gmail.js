@@ -40,14 +40,47 @@ async function fetchRaw(permmsgid) {
 async function check(msgEl) {
   done.add(msgEl);
   const id = msgEl.getAttribute('data-message-id').replace(/^#/, '');
+  // Already analyzed recently: show the verdict at once, no download, no new analysis.
+  const cached = await chrome.runtime.sendMessage({ cached: id });
+  if (cached) { guard(msgEl, cached); if (!cached.hidden) msgEl.before(peekyReport(cached)); return; }
   const loader = peekyReport(await chrome.runtime.sendMessage({ checking: true }));
   // Inside the message Gmail lays children out side by side; as a sibling the card spans the full width above it.
   msgEl.before(loader);
   let raw = null;
   try { raw = await fetchRaw(id); } catch (e) { console.warn(e); }
-  const view = await chrome.runtime.sendMessage({ raw, self: accountEmail() });
-  if (view.hidden) loader.remove(); else loader.replaceWith(peekyReport(view));
+  const view = await chrome.runtime.sendMessage({ raw, self: accountEmail(), record: true, cacheKey: id });
+  guard(msgEl, view);
+  if (!view || view.hidden) loader.remove(); else loader.replaceWith(peekyReport(view));
 }
+
+// ---- Warning page on risky links ----
+// Even when the card is hidden (safe-looking email, "show card on safe emails" off) its risky links stay guarded.
+const guarded = new WeakMap(); // message element → view with its risky links
+const guard = (msgEl, view) => { if (view?.risky?.length) guarded.set(msgEl, view); };
+// Same link as in the email, or same real destination (Gmail may wrap links in google.com/url?q=…). Never the
+// wrapper's own host: Safe Links rewrites every link to the same host, one bad link must not block the others.
+const destHost = href => {
+  try {
+    let u = new URL(href, location.href);
+    if (/(^|\.)google\.[a-z.]+$/.test(u.hostname) && u.pathname === '/url') u = new URL(u.searchParams.get('q') || u.searchParams.get('url'));
+    return u.hostname.toLowerCase();
+  } catch { return ''; }
+};
+const sameHref = (a, b) => { try { return new URL(a, location.href).href === new URL(b.replace(/&amp;/g, '&')).href; } catch { return false; } };
+function onLinkClick(e) {
+  const a = e.target.closest?.('a[href]');
+  const view = a && guarded.get(a.closest('[data-message-id]'));
+  if (!view) return;
+  const href = a.getAttribute('href');
+  const risk = view.risky.find(r => sameHref(href, r.href) || destHost(href) === r.host);
+  if (!risk) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  peekyGuard(view, risk, new URL(href, location.href).href);
+}
+// capture phase: before Gmail's own handlers open the link; auxclick = middle click (new tab)
+document.addEventListener('click', onLinkClick, true);
+document.addEventListener('auxclick', onLinkClick, true);
 
 // ponytail: one fetch per message, no concurrency cap — fine for normal threads, add a queue if 100-message threads hurt.
 let scheduled = false;

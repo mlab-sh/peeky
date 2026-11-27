@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { analyze } from './extension/eml.js';
+import { analyze, validIban } from './extension/eml.js';
 import { LANGS, localize } from './extension/i18n.js';
 
 const r = analyze(readFileSync('samples/phish.eml', 'utf8'));
 const has = code => assert.ok(r.findings.some(f => f.code === code), `missing finding: ${code}\n${JSON.stringify(r.findings, null, 2)}`);
 assert.equal(r.verdict, 'danger');
 assert.equal(r.subject, 'Compte suspendu');
-['spf_fail', 'dkim_fail', 'dmarc_fail', 'display_spoof', 'return_path', 'reply_to', 'link_mismatch', 'link_ip', 'attachment'].forEach(has);
+['spf_fail', 'dkim_fail', 'dmarc_fail', 'display_spoof', 'return_path', 'reply_to', 'link_mismatch', 'link_ip', 'attachment_double'].forEach(has);
 assert.deepEqual(r.findings.find(f => f.code === 'link_mismatch').args, ['www.paypal.com', 'login.paypa1-secure.ru']);
 
 // Every language has exactly the English keys, every finding code is translated, and localize() fills $1/$2.
@@ -97,4 +97,175 @@ assert.equal(codes(gmail(passAll, undefined, undefined, ['Message-ID: <20261127.
 // Sending software.
 assert.deepEqual(gmail(passAll, undefined, undefined, ['X-Mailer: Leaf PHPMailer 2.7']).findings.find(f => f.code === 'bulk_tool').args, ['Leaf PHPMailer 2.7']);
 assert.equal(codes(gmail(passAll, undefined, undefined, ['X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)'])), 'auth_ok,web_script');
+
+// Brand impersonation.
+const brandOf = from => {
+  const f = analyze([`From: ${from}`, 'Date: Thu, 27 Nov 2026 07:56:00 -0800', 'Message-ID: <a@b.c>', '', 'x'].join('\r\n'))
+    .findings.find(f => f.code.startsWith('brand_'));
+  return f ? `${f.code}:${f.level}:${f.args.join('|')}` : 'none';
+};
+const cases = {
+  'PayPal <service@paypal-secure.ru>': 'brand_spoof:high:PayPal|paypal-secure.ru',
+  'PayPal <service@paypal.com>': 'brand_ok:ok:PayPal',
+  'PayPal Service Client <x@mail.paypal.fr>': 'brand_ok:ok:PayPal',
+  'PаyPaI Security <x@secure-pp.com>': 'brand_spoof:high:PayPal|secure-pp.com', // Cyrillic а + capital I
+  'P.a.y.P.a.l <x@pp-alert.com>': 'brand_spoof:high:PayPal|pp-alert.com',
+  'Service Client Ameli <remboursement@gmail.com>': 'brand_spoof:high:Ameli|gmail.com',
+  'Impots.gouv <x@dgfip-remboursement.com>': 'brand_spoof:high:Impots.gouv|dgfip-remboursement.com',
+  'impots.gouv.fr <ne-pas-repondre@dgfip.finances.gouv.fr>': 'brand_ok:ok:Impots.gouv',
+  'Orange <facture@orange-facture.com>': 'brand_spoof:high:Orange|orange-facture.com',
+  'Orange Service Client <x@orange.fr>': 'brand_ok:ok:Orange',
+  'Microsoft 365 <x@microsoft-online-secure.com>': 'brand_spoof:high:Microsoft|microsoft-online-secure.com',
+  'Apple Support <noreply@apple.com>': 'brand_ok:ok:Apple',
+  'Canal+ <abonnement@canal-offre.net>': 'brand_spoof:high:Canal+|canal-offre.net',
+  'paypal-alert@evil.ru': 'brand_spoof:high:PayPal|evil.ru', // brand in the address itself
+  'Les offres Amazon du jour <deals@dealabs.com>': 'brand_spoof:warn:Amazon|dealabs.com', // only mentioned: softer
+  // must NOT trigger
+  'Marie Orange <marie@gmail.com>': 'none',
+  'orange@gmail.com': 'none',
+  "Applebee's <hello@applebees.com>": 'none',
+  'Free Willy <fw@example.com>': 'none',
+  'Jean Dupont <jean@example.com>': 'none',
+};
+for (const [from, want] of Object.entries(cases)) assert.equal(brandOf(from), want, from);
+
+// Look-alike domains. Deliberate tricks always count; typos and "brand + trap word" only when the email is about that brand.
+const look = ({ from = 'Service <noreply@example.org>', replyTo, subject = 'Bonjour', html = '<p>Bonjour</p>' }) => analyze([
+  `From: ${from}`, ...(replyTo ? [`Reply-To: ${replyTo}`] : []), `Subject: ${subject}`, 'Date: Thu, 27 Nov 2026 07:56:00 -0800',
+  'Message-ID: <a@b.c>', 'Content-Type: text/html', '', html].join('\r\n'))
+  .findings.filter(f => /lookalike|brand_spoof/.test(f.code)).map(f => `${f.code}:${f.args.join('|')}`).join(',') || 'none';
+const lookCases = [
+  [{ from: 'Service <noreply@paypa1.com>' }, 'sender_lookalike:paypa1.com|paypal.com'],
+  [{ from: 'Service <noreply@rnicrosoft.com>' }, 'sender_lookalike:rnicrosoft.com|microsoft.com'],
+  [{ from: 'Support <s@paypall.com>', subject: 'Votre compte PayPal' }, 'sender_lookalike:paypall.com|paypal.com'],
+  [{ from: 'Support <s@paypall.com>' }, 'none'], // typo but the email never mentions PayPal
+  [{ from: 'PayPal <x@paypa1.com>' }, 'brand_spoof:PayPal|paypa1.com'], // one finding, not two
+  [{ html: '<a href="https://paypal.com.evil.ru/login">Connexion</a>' }, 'link_brand_lookalike:paypal.com.evil.ru|paypal.com'],
+  [{ html: '<a href="https://www.xn--pypal-4ve.com/">ici</a>' }, 'link_brand_lookalike:www.pаypal.com|paypal.com'],
+  [{ html: '<a href="https://amazon-login.net/">Amazon</a>' }, 'link_brand_lookalike:amazon-login.net|amazon.com'],
+  [{ replyTo: 'help@amazon-support.net', html: '<p>Votre commande Amazon est bloquée</p>' }, 'sender_lookalike:amazon-support.net|amazon.com'],
+  // must NOT trigger
+  [{ html: '<a href="https://www.paypal.com.br/">PayPal Brasil</a>' }, 'none'], // regional site
+  [{ html: '<p>Amazon</p><a href="https://ssl-images-amazon.com/x.png">img</a><a href="https://amazon-adsystem.com/">ad</a>' }, 'none'],
+  [{ html: '<p>PayPal</p><a href="https://paypal-community.com/">forum</a>' }, 'none'], // brand + harmless word
+  [{ from: 'Recrutement <hr@apply.com>', subject: 'Apple' }, 'none'], // short/common brand names never typo-match
+  [{ from: 'Stream <hi@stream.com>', subject: 'Steam' }, 'none'],
+  [{ from: 'Marie <marie@bücher.de>'.replace('bücher.de', 'xn--bcher-kva.de') }, 'none'], // punycode, but imitates no brand
+  [{ html: '<a href="https://xn--r8jz45g.jp/">例え</a>' }, 'none'], // Japanese domain
+  [{ html: `<a href="https://${new URL('http://bаnk-of-nowhere.com').hostname}/">x</a>` }, 'link_lookalike:bаnk-of-nowhere.com'], // mixed Latin + Cyrillic, no brand
+];
+for (const [input, want] of lookCases) assert.equal(look(input), want, JSON.stringify(input));
+
+// Links: redirect wrappers are unwrapped, so corporate mailboxes don't see every link as "going elsewhere".
+const linkFindings = (body, html = true) => analyze(['From: a@example.org', 'Date: Thu, 27 Nov 2026 07:56:00 -0800',
+  'Message-ID: <a@example.org>', `Content-Type: text/${html ? 'html' : 'plain'}`, '', body].join('\r\n'))
+  .findings.filter(f => /^link_/.test(f.code)).map(f => `${f.code}:${f.level}`).sort().join(',') || 'none';
+const safe = u => `https://eur01.safelinks.protection.outlook.com/?url=${encodeURIComponent(u)}&amp;data=05%7C02&amp;reserved=0`;
+assert.equal(linkFindings(`<a href="${safe('https://www.paypal.com/signin')}">www.paypal.com</a>`), 'none');
+assert.equal(linkFindings(`<a href="${safe('https://paypa1.com/signin')}">www.paypal.com</a>`), 'link_brand_lookalike:high,link_mismatch:high');
+assert.equal(linkFindings('<a href="https://urldefense.proofpoint.com/v2/url?u=https-3A__www.example.com_path&amp;d=DwMF">www.example.com</a>'), 'none');
+assert.equal(linkFindings('<a href="https://urldefense.com/v3/__https://www.example.com/path__;!!abc$">www.example.com</a>'), 'none');
+assert.equal(linkFindings('<a href="https://bit.ly/3xYz">Lire l\'article</a>'), 'link_shortener:info');
+// Free hosting: a note on its own, an alert when the email talks about logging in / accounts / a brand.
+assert.equal(linkFindings('<p>Merci de répondre à notre sondage</p><a href="https://docs.google.com/forms/d/abc/viewform">Sondage</a>'), 'link_free_host:info');
+assert.equal(linkFindings('<p>Votre compte sera suspendu.</p><a href="https://secure-update.web.app/">Vérifier</a>'), 'link_free_host:warn');
+assert.equal(linkFindings('<a href="https://abc123.ngrok-free.app/">ouvrir</a>'), 'link_free_host:warn'); // tunnels: always
+assert.equal(linkFindings('Connectez-vous ici : https://login-portal.pages.dev/auth', false), 'link_free_host:warn'); // plain-text URL
+
+// Attachments: double extension, hidden bidi character, real type vs extension.
+const att = (name, bytes) => analyze(['From: a@example.org', 'Date: Thu, 27 Nov 2026 07:56:00 -0800', 'Message-ID: <a@example.org>',
+  'Content-Type: multipart/mixed; boundary="B"', '', '--B', 'Content-Type: text/plain', '', 'Ci-joint.', '--B',
+  `Content-Type: application/octet-stream; name="${name}"`, `Content-Disposition: attachment; filename="${name}"`,
+  'Content-Transfer-Encoding: base64', '', btoa(bytes), '--B--'].join('\r\n'))
+  .findings.filter(f => /^attachment/.test(f.code)).map(f => `${f.code}:${f.level}:${f.args.join('|')}`).join(',') || 'none';
+assert.equal(att('facture\u202Efdp.exe', 'MZ\x90\x00'), 'attachment_rtlo:high:facturefdp.exe'); // shows as "factureexe.pdf"
+assert.equal(att('devis.pdf', 'MZ\x90\x00\x03\x00\x00\x00'), 'attachment_fake_program:high:devis.pdf');
+assert.equal(att('scan.pdf', '<!DOCTYPE html><html><form action="https://x">'), 'attachment_fake_html:high:scan.pdf');
+assert.equal(att('photo.jpg', 'PK\x03\x04\x14\x00'), 'attachment_fake_archive:warn:photo.jpg');
+// must NOT trigger
+assert.equal(att('rapport.pdf', '%PDF-1.7\n%\xe2\xe3'), 'none');
+assert.equal(att('budget.xlsx', 'PK\x03\x04\x14\x00'), 'none'); // Office files are zips
+assert.equal(att('notes.txt', '<html> exemple de code </html>'), 'none');
+assert.equal(att('rapport 2024.v2.pdf', '%PDF-1.4'), 'none');
+assert.equal(att('photos.jpg.zip', 'PK\x03\x04'), 'none');
+
+// ---- Personal context, per-check settings, message content ----
+const AUTH_OK = 'Authentication-Results: mx.google.com; dkim=pass header.i=@company.com; spf=pass smtp.mailfrom=x@company.com; dmarc=pass header.from=company.com';
+const mail = ({ from = 'Jean <jean@company.com>', subject = 'Bonjour', body = 'Bonjour', html = false, headers = [AUTH_OK] }, opts = {}) => analyze([
+  ...headers, `From: ${from}`, `Subject: ${subject}`, 'Date: Thu, 27 Nov 2026 07:56:00 -0800', 'Message-ID: <m1@company.com>',
+  `Content-Type: text/${html ? 'html' : 'plain'}; charset=utf-8`, '', body].join('\r\n'), opts);
+const lvl = (r, code) => r.findings.find(f => f.code === code)?.level ?? 'none';
+
+// Lists
+assert.equal(lvl(mail({ from: 'X <x@mail.evil.com>' }, { context: { blocked: ['evil.com'] } }), 'blocked_sender'), 'high');
+const trustedUrgent = mail({ body: 'Merci de répondre sous 24 heures.' }, { context: { trusted: ['company.com'], seen: {} } });
+assert.equal(lvl(trustedUrgent, 'trusted_sender'), 'ok'); assert.equal(lvl(trustedUrgent, 'urgency'), 'info'); assert.equal(trustedUrgent.verdict, 'ok');
+// a trusted address is not trusted when the email is forged
+assert.equal(lvl(mail({ headers: [], body: 'Merci de répondre sous 24 heures.' }, { context: { trusted: ['company.com'] } }), 'trusted_sender'), 'none');
+// VIPs and colleagues
+const vips = [{ value: 'ceo@company.com', label: 'Jean Dupont' }];
+assert.equal(lvl(mail({ from: 'Jean Dupont <jean.dupont.ceo@gmail.com>', headers: [] }, { context: { vips } }), 'vip_spoof'), 'high');
+assert.equal(lvl(mail({ from: 'Jean Dupont <ceo@company.com>' }, { context: { vips } }), 'vip_spoof'), 'none');
+const colleagues = { sameName: [{ email: 'jean.dupont@company.com', domain: 'company.com' }] };
+assert.equal(lvl(mail({ from: 'Jean Dupont <jdupont@gmail.com>', headers: [] }, { self: 'me@company.com', context: colleagues }), 'colleague_spoof'), 'high');
+assert.equal(lvl(mail({ from: 'Jean <jdupont@gmail.com>', headers: [] }, { self: 'me@company.com', context: { sameName: [{ email: 'jean@company.com', domain: 'company.com' }] } }), 'colleague_spoof'), 'none'); // a first name alone
+assert.equal(lvl(mail({ from: 'Jean Dupont <jdupont@gmail.com>', headers: [] }, { self: 'me@gmail.com', context: colleagues }), 'colleague_spoof'), 'none'); // no organization known
+// First contact turns content signals into alerts even for a verified sender
+const firstUrgent = mail({ body: 'Merci de répondre sous 24 heures.' }, { context: { seen: null } });
+assert.equal(lvl(firstUrgent, 'first_contact'), 'info'); assert.equal(lvl(firstUrgent, 'urgency'), 'warn');
+assert.equal(lvl(mail({ body: 'Merci de répondre sous 24 heures.' }, { context: { seen: {} } }), 'urgency'), 'info');
+// Per-check settings
+assert.equal(lvl(mail({ body: 'sous 24 heures' }, { rules: { levels: { urgency: 'off' } } }), 'urgency'), 'none');
+assert.equal(lvl(mail({ body: 'Lire : https://bit.ly/3xYz' }, { rules: { levels: { link_shortener: 'high' } } }), 'link_shortener'), 'high');
+assert.equal(lvl(mail({ body: 'virement urgent à faire' }, { context: { keywords: ['Virement urgent'] } }), 'custom_keyword'), 'warn');
+
+// Bank details change (invoice / CEO fraud)
+assert.ok(validIban('FR76 3000 6000 0112 3456 7890 189')); assert.ok(!validIban('FR76 3000 6000 0112 3456 7890 188'));
+assert.equal(lvl(mail({ body: 'Nos coordonnées bancaires ont changé, merci de régler sur notre nouveau RIB : FR76 3000 6000 0112 3456 7890 189 BIC AGRIFRPP' }, { context: { seen: {} } }), 'payment_change'), 'high');
+assert.equal(lvl(mail({ body: 'Nouvelles coordonnées bancaires à venir, je vous les envoie demain.' }), 'payment_change'), 'warn');
+assert.equal(lvl(mail({ body: 'Facture 2026-114, à régler sur FR76 3000 6000 0112 3456 7890 189. Merci !' }), 'payment_change'), 'none');
+// Gift cards: the scam asks for codes; an ad doesn't
+assert.equal(lvl(mail({ from: 'Jean Dupont <jd@gmail.com>', headers: [], body: "Es-tu disponible ? J'ai besoin de 5 cartes cadeaux Google Play pour un client. Envoie-moi les codes, et reste discret." }), 'gift_card_scam'), 'high');
+assert.equal(lvl(mail({ body: 'Pour Noël, offrez une carte cadeau Fnac ! Livraison offerte.' }), 'gift_card_scam'), 'none');
+// Crypto: sextortion script + verified bech32 address; an address alone is only a note
+const btc = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
+assert.equal(lvl(mail({ headers: [], body: `I hacked your device and recorded you through your webcam while you watched adult videos. Send $1000 in bitcoin to ${btc} or the video goes to your contacts.` }), 'sextortion'), 'high');
+assert.equal(lvl(mail({ body: `Our donation address: ${btc}` }), 'crypto_address'), 'info');
+assert.equal(lvl(mail({ body: 'Address bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5 here' }), 'crypto_address'), 'none'); // bad checksum
+// Invisible text
+assert.deepEqual(mail({ html: true, body: '<p>Votre compte Pay\u200bPal est limité.</p>' }).findings.find(f => f.code === 'zero_width')?.args, ['PayPal']);
+assert.equal(lvl(mail({ html: true, body: '<div style="display:none;max-height:0">Découvrez nos offres de la semaine</div><p>Bonjour, voici notre newsletter.</p>' }), 'hidden_text'), 'none'); // preheader
+assert.equal(lvl(mail({ html: true, body: `<div style="font-size:0px">${'lorem ipsum dolor sit amet '.repeat(12)}</div><p>Payez maintenant.</p>` }), 'hidden_text'), 'warn');
+// Fake reply, image-only, callback phishing
+assert.equal(lvl(mail({ subject: 'RE: Facture impayée' }), 'fake_reply'), 'warn');
+assert.equal(lvl(mail({ subject: 'RE: Facture impayée', headers: [AUTH_OK, 'In-Reply-To: <abc@company.com>'] }), 'fake_reply'), 'none');
+assert.equal(lvl(mail({ html: true, body: '<a href="https://x.example/p"><img src="https://x.example/a.png"></a>' }), 'image_only'), 'warn');
+assert.equal(lvl(mail({ html: true, body: '<img src="https://x.example/logo.png"><p>Bonjour, voici les nouveautés de notre boutique ce mois-ci.</p>' }), 'image_only'), 'none');
+assert.equal(lvl(mail({ headers: [], body: 'Your subscription has been renewed and $399.99 has been charged. If you did not authorize this, call our support at +1 (888) 555-0199 to cancel.' }), 'callback_scam'), 'high');
+assert.equal(lvl(mail({ body: 'Votre commande est confirmée. Une question ? Appelez-nous au 01 23 45 67 89.' }), 'callback_scam'), 'none');
+// Everything above is translated in every language
+for (const lang of Object.keys(LANGS)) {
+  const msgs = JSON.parse(readFileSync(`extension/_locales/${lang}/messages.json`, 'utf8'));
+  for (const c of ['first_contact', 'vip_spoof', 'colleague_spoof', 'payment_change', 'gift_card_scam', 'sextortion', 'zero_width', 'hidden_text', 'fake_reply', 'image_only', 'callback_scam', 'ai_intent']) assert.ok(msgs['f_' + c], `${lang}: f_${c}`);
+}
+
+// Link guard: risky links (alert level) come with their reasons; notes don't; the setting filters them.
+const guardMail = mail({ html: true, body: '<a href="https://paypa1.com/login">www.paypal.com</a> <a href="https://bit.ly/x">lire</a> <a href="https://www.company.com/">site</a>' });
+assert.deepEqual(guardMail.riskyLinks.map(r => r.host), ['paypa1.com']);
+const gv = localize(guardMail, t, { linkGuard: 'all' });
+assert.equal(gv.risky[0].level, 'high'); assert.equal(gv.risky[0].href, 'https://paypa1.com/login');
+assert.ok(gv.risky[0].reasons.some(r => r.includes('paypa1.com'))); assert.ok(gv.guard.title);
+assert.equal(localize(guardMail, t, { linkGuard: 'off' }).risky.length, 0);
+const warnOnly = mail({ html: true, body: '<p>Votre compte sera suspendu.</p><a href="https://secure-update.web.app/">Vérifier</a>' });
+assert.equal(localize(warnOnly, t, { linkGuard: 'all' }).risky.length, 1);
+assert.equal(localize(warnOnly, t, { linkGuard: 'high' }).risky.length, 0);
+// From a trusted, verified sender: a mere text/destination mismatch becomes a note (not guarded), a look-alike stays guarded.
+assert.equal(mail({ html: true, body: '<a href="https://www.example.org/">www.example.net</a>' }, { context: { trusted: ['company.com'] } }).riskyLinks.length, 0);
+assert.equal(mail({ html: true, body: '<a href="https://www.paypal.com.example.org/">www.paypal.com</a>' }, { context: { trusted: ['company.com'] } }).riskyLinks.length, 1);
+
+// Non-Latin brand names: whole-name match for short ones, so ordinary words don't trigger.
+assert.equal(brandOf('リトルマーメイド <info@little-mermaid.jp>'), 'none'); // "little", not Lidl
+assert.equal(brandOf('アクサンス <a@example.jp>'), 'none');
+assert.equal(brandOf('マイクロソフト サポート <support@ms-help.jp>'), 'brand_spoof:high:Microsoft|ms-help.jp');
+assert.equal(brandOf('アクサ <info@axa-hoken.jp>'), 'brand_spoof:high:AXA|axa-hoken.jp');
 console.log('ok');

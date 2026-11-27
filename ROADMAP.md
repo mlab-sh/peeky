@@ -25,8 +25,10 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 
 ## 3. Identité de l'expéditeur
 - ✅ Nom affiché contenant une autre adresse, domaines en punycode
-- P0 **Usurpation de marque** : nom affiché « PayPal », « Impots.gouv », « Ameli »… envoyé depuis un domaine qui n'est pas celui de la marque (registre local marque → domaines légitimes)
-- P0 **Domaines sosies** : typosquatting (distance d'édition), homoglyphes Unicode (table des « confusables »), domaines cousins (`paypal-secure-login.com`, `paypal.com.evil.ru`)
+- ✅ **Usurpation de marque** : nom affiché (ou début d'adresse) « PayPal », « Impots.gouv », « Ameli »… envoyé depuis un domaine qui n'est pas celui de la marque. Registre de 167 marques (`extension/brands.js`) généré depuis `scripts/brands-seed.json` + Wikidata ; noms déguisés ramenés à leur squelette (accents, cyrillique, `0`→`o`, `I`→`l`, `rn`→`m`, ponctuation)
+- P1 Coche bleue BIMI de Gmail lue dans la page comme confirmation positive
+- P1 Plus de marques : tirer la liste des cibles de phishing d'OpenPhish / PhishTank, et les domaines secondaires des journaux de certificats (crt.sh)
+- ✅ **Domaines sosies** (expéditeur, Reply-To, liens) : lettres trompeuses / punycode et domaine officiel en sous-domaine → toujours ; fautes de frappe et marque + mot piège → seulement si le mail parle de la marque ; jamais de faute de frappe sur les noms courts ou courants ; domaines accentués légitimes (bücher.de) ignorés, alerte générique seulement si un domaine mélange les alphabets
 - P0 Messagerie gratuite (gmail, outlook.com…) qui se fait passer pour une entreprise ou une administration
 - P0 **Fraude au président / BEC** : nom d'un collègue ou du dirigeant, envoyé depuis l'extérieur
 - P1 Premier contact : jamais reçu de mail de cet expéditeur (historique local, rien n'est envoyé)
@@ -36,10 +38,12 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 
 ## 4. Liens
 - ✅ Texte du lien ≠ vraie destination, lien vers une IP, punycode, redirections Google
-- P0 Redirections connues : Microsoft Safe Links, Proofpoint urldefense, Mimecast, outils d'emailing (Mailchimp, Sendgrid…)
-- P0 Raccourcisseurs (bit.ly, tinyurl…) ; P1 🌐 suivre la redirection pour voir la destination finale
+- ✅ Redirections dépliées : Microsoft Safe Links, Proofpoint v2/v3, Google, Facebook et tout traceur qui porte la destination en paramètre (jusqu'à 5 niveaux)
+- P1 🌐 Mimecast et outils d'emailing (Mailchimp, Sendgrid…) : liens opaques, il faut suivre la redirection
+- ✅ Raccourcisseurs (bit.ly, t.co, tinyurl…) : note ; P1 🌐 suivre la redirection pour voir la destination finale
 - P0 `user@host` dans l'URL, `javascript:` / `data:` URI, nombre de sous-domaines excessif, nom de marque dans un sous-domaine ou le chemin
-- P0 Hébergements gratuits très utilisés par les fraudeurs : Firebase, web.app, pages.dev, workers.dev, Netlify, Vercel, ngrok, passerelles IPFS, Google Forms/Sites, formulaires SharePoint/OneDrive
+- ✅ Hébergements gratuits (Firebase, pages.dev, workers.dev, Netlify, Vercel, Google Forms/Sites, Microsoft Forms…) : alerte seulement si le mail parle de connexion / compte / d'une marque, sinon note ; tunnels (ngrok, trycloudflare) et IPFS : toujours alerte
+- ✅ URL dans le texte brut analysées aussi
 - P1 Extensions de domaine à risque (.zip, .mov, .top, .xyz, .click…)
 - P0 **QR codes dans les images** (« quishing ») : décodage local avec `BarcodeDetector` (natif dans Chrome), puis analyse de l'URL
 - P1 Formulaires HTML dans le mail, mots-clés de connexion dans l'URL (login, verify, secure, update)
@@ -47,8 +51,9 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 
 ## 5. Pièces jointes
 - ✅ Extensions dangereuses
-- P0 Double extension (`facture.pdf.exe`), caractère Unicode qui inverse l'affichage (RTLO : `fichierexe.pdf` qui est en fait un `.exe`)
-- P0 Type réel ≠ extension (signature du fichier : un « PDF » qui commence par `MZ` est un exécutable)
+- ✅ Double extension (`facture.pdf.exe`), caractère Unicode qui inverse l'affichage (RTLO)
+- ✅ Type réel ≠ extension (premiers octets : programme, page web ou archive déguisés en document / image)
+- **Le reste des pièces jointes (archives, macros, PDF, HTML smuggling, réputation par hash) passera par l'intégration mlab** : analyse côté Cyber Dream, plus simple et les fichiers restent chez nous
 - P0 Archives : lire la liste des fichiers d'un ZIP en local (exécutable caché dedans), ZIP protégé par mot de passe avec le mot de passe dans le texte
 - P1 Office avec macros (VBA dans les .docm/.xlsm et les vieux .doc/.xls), OneNote `.one`
 - P1 PDF avec JavaScript / OpenAction / liens externes
@@ -57,21 +62,22 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 - P2 🌐 Réputation par hash (MalwareBazaar, VirusTotal) : seul le hash part, jamais le fichier
 
 ## 6. Contenu du message
-- P0 Mots-clés d'urgence, de menace, de demande d'identifiants, multilingues (10 langues)
-- P0 **Changement d'IBAN / de coordonnées bancaires** (fraude au virement), cartes cadeaux, demande de discrétion
-- P0 Adresses crypto + modèle « sextorsion » (« j'ai piraté votre webcam »)
-- P1 Numéro de téléphone à rappeler sans lien (« callback phishing » / faux support)
-- P0 Texte invisible : caractères de largeur nulle, texte caché en CSS, police minuscule (techniques pour tromper les filtres)
-- P1 Mail composé uniquement d'une image (texte dans l'image), logos de marque sans domaine de la marque
-- P1 Faux fil de discussion : objet « RE: » / « TR: » sans `In-Reply-To` ni `References`
+Principe : le contenu seul fait rarement un verdict. Urgence, menaces, demande d'identifiants, discrétion, faux RE:, image seule = **note** pour un expéditeur vérifié ET déjà vu, **alerte** sinon.
+- ✅ Phrases d'urgence, de menace, de demande d'identifiants, de discrétion — 10 langues (`extension/phrases.js`, à faire relire par des natifs)
+- ✅ **Changement de coordonnées bancaires** : alerte, forte si un IBAN valide (clé mod 97 vérifiée) est présent ; reste actif même pour un expéditeur de confiance (comptes piratés)
+- ✅ Cartes cadeaux : seulement si le mail demande les codes, ou pousse discrétion + urgence
+- ✅ Sextorsion : script de chantage + adresse crypto (checksum bech32 vérifié) ; adresse seule = note
+- ✅ Texte invisible : caractères de largeur nulle qui cassent un nom de marque (fort), gros blocs cachés (seuil réglable, le « preheader » des newsletters ne déclenche pas)
+- ✅ Faux « RE: » sans en-têtes de réponse, mail en image seule (seuil réglable), faux support à rappeler (téléphone + renouvellement / prélèvement, sans lien)
+- ✅ **IA locale** (Gemini Nano intégré à Chrome, option) : classe l'intention (vol d'identifiants, fraude au paiement, chantage, malware, arnaque) ; ne peut qu'ajouter une alerte, jamais blanchir un mail ; message traduit, pas de texte libre
 - P2 Langue du mail incohérente avec l'expéditeur
-- P1 **IA locale** : petit classifieur dans le navigateur (ONNX / TF.js), ou l'IA intégrée de Chrome (Gemini Nano, sur l'appareil), pour juger le ton et l'intention et expliquer en une phrase
 
-## 7. Contexte personnel (tout en local)
-- P1 Historique des expéditeurs déjà vus, « vous avez déjà échangé avec cette personne »
-- P1 Domaine de l'organisation de l'utilisateur : alerte si un « collègue » écrit depuis l'extérieur
-- P1 Liste de confiance / liste noire gérée par l'utilisateur
-- P2 Liste VIP (dirigeants, banque, comptable) protégée contre l'usurpation
+## 7. Contexte personnel (tout en local, IndexedDB)
+- ✅ Historique des expéditeurs vus (premier contact = note, et rend les signaux de contenu plus sévères)
+- ✅ Domaines de l'organisation (+ domaine de l'utilisateur automatiquement) : nom complet d'un collègue écrivant de l'extérieur → alerte forte
+- ✅ Liste de confiance (s'applique seulement si l'identité est vérifiée) / liste noire / mots-clés d'alerte personnalisés
+- ✅ Personnes protégées (VIP) : leur nom depuis une autre adresse → alerte forte
+- ✅ Page Paramètres : niveau de chaque vérification (désactivé / note / alerte / forte), seuils, listes, expéditeurs connus (faire confiance / bloquer / oublier), IA, export / import / réinitialisation
 
 ## 8. Protection active
 - P0 **Avertissement au clic** : intercepter les clics sur un lien à risque dans Gmail et afficher une page d'avertissement
@@ -82,6 +88,7 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 ## 9. Score et expérience
 - P0 Modèle de score pondéré et documenté, niveau de confiance, « pourquoi c'est sûr » aussi
 - P0 Bouton « Peeky s'est trompé » (ajuste en local, liste d'exceptions)
+- ✅ Cache des résultats (24 h par défaut, réglable, vidé dès qu'on change une détection, une liste ou l'IA ; clé = identifiant Gmail du message, impossible à choisir par un expéditeur)
 - P1 Historique des mails analysés et petit tableau de bord
 - P1 Accessibilité complète (clavier, lecteurs d'écran), langues en plus : arabe (droite à gauche), russe, turc, coréen, hindi, indonésien
 

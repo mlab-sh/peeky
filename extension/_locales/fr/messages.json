@@ -184,5 +184,347 @@
   },
   "f_bimi_ok": {
     "message": "Le logo de la marque est vérifié"
+  },
+  "f_brand_spoof": {
+    "message": "Il prétend venir de $1, mais il a été envoyé depuis $2, qui n'appartient pas à $1"
+  },
+  "f_brand_ok": {
+    "message": "Il vient bien de $1"
+  },
+  "f_sender_lookalike": {
+    "message": "L'adresse de l'expéditeur utilise $1, qui imite $2"
+  },
+  "f_link_brand_lookalike": {
+    "message": "Un lien mène à $1, qui imite $2"
+  },
+  "f_link_shortener": {
+    "message": "Un lien cache sa destination derrière un raccourcisseur de liens ($1)"
+  },
+  "f_link_free_host": {
+    "message": "Un lien mène à $1, un hébergement gratuit souvent utilisé pour de fausses pages de connexion"
+  },
+  "f_attachment_double": {
+    "message": "La pièce jointe $1 cache un programme derrière une fausse extension de document"
+  },
+  "f_attachment_rtlo": {
+    "message": "Le nom de la pièce jointe utilise un caractère invisible pour déguiser son vrai type : c'est en réalité $1"
+  },
+  "f_attachment_fake_program": {
+    "message": "La pièce jointe $1 ressemble à un document mais c'est en réalité un programme"
+  },
+  "f_attachment_fake_html": {
+    "message": "La pièce jointe $1 ressemble à un document mais c'est en réalité une page web, souvent un faux formulaire de connexion"
+  },
+  "f_attachment_fake_archive": {
+    "message": "La pièce jointe $1 ressemble à un document mais c'est en réalité une archive compressée"
+  },
+  "f_first_contact": {
+    "message": "C'est le premier e-mail que vous recevez de cet expéditeur"
+  },
+  "f_trusted_sender": {
+    "message": "Cet expéditeur est dans votre liste de confiance"
+  },
+  "f_blocked_sender": {
+    "message": "$1 est dans votre liste de blocage"
+  },
+  "f_vip_spoof": {
+    "message": "Il utilise le nom de $1, mais vient de $2, qui n'est pas son adresse"
+  },
+  "f_colleague_spoof": {
+    "message": "Il utilise le nom de $1, un collègue qui écrit d'habitude depuis $2"
+  },
+  "f_urgency": {
+    "message": "Il vous pousse à agir vite"
+  },
+  "f_threat": {
+    "message": "Il vous menace (fermeture de compte, poursuites…)"
+  },
+  "f_credentials": {
+    "message": "Il vous demande de vous connecter ou de confirmer des informations personnelles ou bancaires"
+  },
+  "f_secrecy": {
+    "message": "Il demande de la discrétion ou cherche à vous empêcher de vérifier auprès d'autres personnes"
+  },
+  "f_payment_change": {
+    "message": "Il annonce de nouvelles coordonnées bancaires : confirmez toujours par téléphone avant de payer"
+  },
+  "f_gift_card_scam": {
+    "message": "Il vous demande d'acheter des cartes cadeaux et d'envoyer les codes, une arnaque classique"
+  },
+  "f_sextortion": {
+    "message": "C'est un chantage qui réclame des cryptomonnaies : ne payez pas, ne répondez pas"
+  },
+  "f_crypto_address": {
+    "message": "Il contient une adresse de cryptomonnaie"
+  },
+  "f_zero_width": {
+    "message": "Le nom $1 est coupé par des caractères invisibles pour tromper les filtres"
+  },
+  "f_zero_width_text": {
+    "message": "Son texte contient des caractères invisibles destinés à tromper les filtres"
+  },
+  "f_hidden_text": {
+    "message": "Il contient un gros bloc de texte caché destiné à tromper les filtres"
+  },
+  "f_fake_reply": {
+    "message": "Il ressemble à une réponse à l'un de vos e-mails, mais ce n'en est pas une"
+  },
+  "f_image_only": {
+    "message": "Tout l'e-mail est une image, une astuce pour cacher son texte aux filtres"
+  },
+  "f_callback_scam": {
+    "message": "Il vous demande d'appeler le $1 à propos d'un prélèvement ou d'un abonnement : les escrocs volent ainsi par téléphone"
+  },
+  "f_custom_keyword": {
+    "message": "Il contient l'un de vos mots-clés d'alerte : $1"
+  },
+  "f_ai_intent": {
+    "message": "L'IA locale pense que cet e-mail est $1"
+  },
+  "intent_credential_theft": {
+    "message": "une tentative de vol de mots de passe"
+  },
+  "intent_payment_fraud": {
+    "message": "une tentative de vous faire payer"
+  },
+  "intent_extortion": {
+    "message": "un chantage"
+  },
+  "intent_malware": {
+    "message": "une tentative d'installer un logiciel malveillant"
+  },
+  "intent_other_scam": {
+    "message": "une arnaque"
+  },
+  "opt_general": {
+    "message": "Général"
+  },
+  "opt_detections": {
+    "message": "Détections"
+  },
+  "opt_lists": {
+    "message": "Listes"
+  },
+  "opt_senders": {
+    "message": "Expéditeurs connus"
+  },
+  "opt_ai": {
+    "message": "IA locale"
+  },
+  "opt_backup": {
+    "message": "Sauvegarde"
+  },
+  "opt_detections_hint": {
+    "message": "Choisissez comment Peeky réagit à chaque vérification. « Par défaut » garde le niveau recommandé."
+  },
+  "lvl_default": {
+    "message": "Par défaut"
+  },
+  "lvl_on": {
+    "message": "Activé"
+  },
+  "lvl_off": {
+    "message": "Désactivé"
+  },
+  "lvl_info": {
+    "message": "Note"
+  },
+  "lvl_warn": {
+    "message": "Alerte"
+  },
+  "lvl_high": {
+    "message": "Alerte forte"
+  },
+  "grp_identity": {
+    "message": "Identité de l'expéditeur"
+  },
+  "grp_headers": {
+    "message": "En-têtes et trajet"
+  },
+  "grp_brand": {
+    "message": "Marques et sosies"
+  },
+  "grp_links": {
+    "message": "Liens"
+  },
+  "grp_attachments": {
+    "message": "Pièces jointes"
+  },
+  "grp_content": {
+    "message": "Contenu du message"
+  },
+  "grp_context": {
+    "message": "Contexte personnel"
+  },
+  "grp_ai": {
+    "message": "IA locale"
+  },
+  "opt_hiddenTextMin": {
+    "message": "Texte caché : alerte à partir de ce nombre de caractères"
+  },
+  "opt_imageOnlyMax": {
+    "message": "E-mail en image seule : moins de ce nombre de caractères de texte"
+  },
+  "list_trusted": {
+    "message": "Expéditeurs de confiance"
+  },
+  "list_trusted_hint": {
+    "message": "Adresses ou domaines de confiance. Leurs e-mails vérifiés ne reçoivent que des notes, sauf pour les pièces jointes et liens à risque et les changements de coordonnées bancaires."
+  },
+  "list_blocked": {
+    "message": "Expéditeurs bloqués"
+  },
+  "list_blocked_hint": {
+    "message": "Adresses ou domaines toujours signalés comme dangereux."
+  },
+  "list_vip": {
+    "message": "Personnes protégées"
+  },
+  "list_vip_hint": {
+    "message": "Les personnes dont les escrocs pourraient usurper le nom, comme votre patron ou votre comptable. Un e-mail à leur nom depuis une autre adresse est signalé."
+  },
+  "list_org": {
+    "message": "Domaines de votre organisation"
+  },
+  "list_org_hint": {
+    "message": "Le nom d'un collègue venant de l'extérieur de ces domaines est signalé. Le domaine de votre propre adresse est inclus automatiquement."
+  },
+  "list_keyword": {
+    "message": "Mots-clés d'alerte"
+  },
+  "list_keyword_hint": {
+    "message": "Mots ou phrases qui déclenchent toujours une alerte."
+  },
+  "ph_value": {
+    "message": "adresse ou domaine"
+  },
+  "ph_name": {
+    "message": "Nom"
+  },
+  "ph_email": {
+    "message": "Adresse e-mail"
+  },
+  "ph_domain": {
+    "message": "domaine.fr"
+  },
+  "ph_keyword": {
+    "message": "mot ou phrase"
+  },
+  "btn_add": {
+    "message": "Ajouter"
+  },
+  "btn_remove": {
+    "message": "Retirer"
+  },
+  "btn_trust": {
+    "message": "Faire confiance"
+  },
+  "btn_block": {
+    "message": "Bloquer"
+  },
+  "btn_forget": {
+    "message": "Oublier"
+  },
+  "btn_clear_senders": {
+    "message": "Tout oublier"
+  },
+  "btn_export": {
+    "message": "Exporter"
+  },
+  "btn_import": {
+    "message": "Importer"
+  },
+  "btn_reset": {
+    "message": "Tout réinitialiser"
+  },
+  "senders_count": {
+    "message": "$1 expéditeurs mémorisés"
+  },
+  "senders_search": {
+    "message": "Rechercher…"
+  },
+  "senders_empty": {
+    "message": "Aucun expéditeur pour l'instant : ouvrez quelques e-mails dans Gmail."
+  },
+  "col_sender": {
+    "message": "Expéditeur"
+  },
+  "col_first": {
+    "message": "Vu la première fois"
+  },
+  "col_count": {
+    "message": "E-mails"
+  },
+  "ai_title": {
+    "message": "Explications par IA locale (expérimental)"
+  },
+  "ai_hint": {
+    "message": "Utilise l'IA intégrée à Chrome (Gemini Nano), sur votre ordinateur : rien n'est envoyé. Elle peut ajouter une alerte mais ne déclare jamais un e-mail sûr. Nécessite un Chrome récent et un ordinateur assez puissant ; le modèle (environ 2 Go) est téléchargé une seule fois."
+  },
+  "ai_status_unavailable": {
+    "message": "Non disponible sur ce navigateur ou cet ordinateur."
+  },
+  "ai_status_downloadable": {
+    "message": "Prêt à être téléchargé."
+  },
+  "ai_status_downloading": {
+    "message": "Téléchargement… $1 %"
+  },
+  "ai_status_available": {
+    "message": "Prêt."
+  },
+  "ai_download": {
+    "message": "Télécharger le modèle"
+  },
+  "backup_hint": {
+    "message": "Enregistrez vos paramètres, listes et expéditeurs connus dans un fichier, ou restaurez-les."
+  },
+  "confirm_reset": {
+    "message": "Supprimer tous les paramètres, listes et expéditeurs connus ?"
+  },
+  "confirm_clear": {
+    "message": "Oublier tous les expéditeurs connus ?"
+  },
+  "import_done": {
+    "message": "Importé."
+  },
+  "import_error": {
+    "message": "Ce fichier n'est pas une sauvegarde Peeky."
+  },
+  "opt_cacheHours": {
+    "message": "Mémoriser les résultats (heures)"
+  },
+  "opt_cacheHours_hint": {
+    "message": "Un e-mail rouvert affiche son verdict tout de suite. 0 = toujours réanalyser. Vidé automatiquement quand vous changez les détections ou les listes."
+  },
+  "btn_clear_cache": {
+    "message": "Vider les résultats mémorisés"
+  },
+  "cache_cleared": {
+    "message": "Vidé."
+  },
+  "guard_title": {
+    "message": "Attention : ce lien semble dangereux"
+  },
+  "guard_dest": {
+    "message": "Il mène en réalité à"
+  },
+  "guard_back": {
+    "message": "Revenir en sécurité"
+  },
+  "guard_open": {
+    "message": "Ouvrir quand même"
+  },
+  "opt_linkGuard": {
+    "message": "Page d'avertissement avant les liens à risque"
+  },
+  "opt_linkGuard_hint": {
+    "message": "Quand vous cliquez sur un lien signalé par Peeky, il vous explique d'abord pourquoi."
+  },
+  "lg_all": {
+    "message": "Alertes et alertes fortes"
+  },
+  "lg_high": {
+    "message": "Alertes fortes seulement"
   }
 }

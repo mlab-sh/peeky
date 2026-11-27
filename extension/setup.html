@@ -67,12 +67,7 @@
 
     .privacy { display: flex; gap: 10px; align-items: center; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--soft); color: var(--text); font-size: 13px; }
     .privacy::before { content: "🔒"; }
-    /* Settings view: language + preferences together, no stepper or wizard buttons. */
-    body.settings .layout { grid-template-columns: 1fr; max-width: 640px; }
-    body.settings #steps, body.settings #stepLabel, body.settings .panel footer, body.settings [data-step="3"] { display: none !important; }
-    body.settings [data-step="1"], body.settings [data-step="2"] { display: block !important; }
-    body.settings [data-step="2"] { margin-top: 24px; }
-    body:not(.settings) [data-step="1"] h2 { display: none; }
+    [data-step="1"] h2 { display: none; }
     .note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
     .note::before { content: "⚙"; color: var(--accent); }
     [hidden] { display: none !important; }

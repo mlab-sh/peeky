@@ -184,5 +184,347 @@
   },
   "f_bimi_ok": {
     "message": "ブランドのロゴは認証済みです"
+  },
+  "f_brand_spoof": {
+    "message": "$1 を名乗っていますが、$1 のものではない $2 から送信されています"
+  },
+  "f_brand_ok": {
+    "message": "本当に $1 から送られています"
+  },
+  "f_sender_lookalike": {
+    "message": "送信者のアドレスは $2 をまねた $1 を使っています"
+  },
+  "f_link_brand_lookalike": {
+    "message": "リンク先は $2 をまねた $1 です"
+  },
+  "f_link_shortener": {
+    "message": "リンクの行き先が短縮URLサービス ($1) で隠されています"
+  },
+  "f_link_free_host": {
+    "message": "リンク先は $1 です。偽のログインページによく使われる無料ホスティングです"
+  },
+  "f_attachment_double": {
+    "message": "添付ファイル $1 は、文書の拡張子を装ってプログラムを隠しています"
+  },
+  "f_attachment_rtlo": {
+    "message": "添付ファイル名に見えない文字が使われ、本当の種類が偽装されています。実際は $1 です"
+  },
+  "f_attachment_fake_program": {
+    "message": "添付ファイル $1 は文書に見えますが、実際はプログラムです"
+  },
+  "f_attachment_fake_html": {
+    "message": "添付ファイル $1 は文書に見えますが、実際はウェブページです（偽のログインフォームであることが多い）"
+  },
+  "f_attachment_fake_archive": {
+    "message": "添付ファイル $1 は文書に見えますが、実際は圧縮ファイルです"
+  },
+  "f_first_contact": {
+    "message": "この送信者からの初めてのメールです"
+  },
+  "f_trusted_sender": {
+    "message": "この送信者は信頼リストに入っています"
+  },
+  "f_blocked_sender": {
+    "message": "$1 はブロックリストに入っています"
+  },
+  "f_vip_spoof": {
+    "message": "$1 の名前を使っていますが、本人のアドレスではない $2 から送られています"
+  },
+  "f_colleague_spoof": {
+    "message": "$1 の名前を使っていますが、この同僚はふだん $2 から送信しています"
+  },
+  "f_urgency": {
+    "message": "急いで行動するよう迫っています"
+  },
+  "f_threat": {
+    "message": "脅しています（アカウント停止、法的措置など）"
+  },
+  "f_credentials": {
+    "message": "ログインや個人情報・支払い情報の確認を求めています"
+  },
+  "f_secrecy": {
+    "message": "内密にするよう求めたり、他の人に確認させないようにしています"
+  },
+  "f_payment_change": {
+    "message": "新しい振込先を知らせています。支払う前に必ず電話で確認してください"
+  },
+  "f_gift_card_scam": {
+    "message": "ギフトカードを買ってコードを送るよう求めています。典型的な詐欺です"
+  },
+  "f_sextortion": {
+    "message": "暗号資産を要求する脅迫メールです。支払わず、返信もしないでください"
+  },
+  "f_crypto_address": {
+    "message": "暗号資産のアドレスが含まれています"
+  },
+  "f_zero_width": {
+    "message": "フィルターをだますため、$1 という名前が見えない文字で区切られています"
+  },
+  "f_zero_width_text": {
+    "message": "フィルターをだますための見えない文字が本文に含まれています"
+  },
+  "f_hidden_text": {
+    "message": "フィルターをだますための大量の隠しテキストが含まれています"
+  },
+  "f_fake_reply": {
+    "message": "あなたのメールへの返信のように見えますが、そうではありません"
+  },
+  "f_image_only": {
+    "message": "メール全体が画像です。フィルターから本文を隠す手口です"
+  },
+  "f_callback_scam": {
+    "message": "請求や定期購入について $1 に電話するよう求めています。電話で金銭をだまし取る手口です"
+  },
+  "f_custom_keyword": {
+    "message": "警告キーワードが含まれています：$1"
+  },
+  "f_ai_intent": {
+    "message": "ローカルAIはこのメールを $1 と判断しています"
+  },
+  "intent_credential_theft": {
+    "message": "パスワードを盗もうとするもの"
+  },
+  "intent_payment_fraud": {
+    "message": "支払わせようとするもの"
+  },
+  "intent_extortion": {
+    "message": "脅迫"
+  },
+  "intent_malware": {
+    "message": "マルウェアをインストールさせようとするもの"
+  },
+  "intent_other_scam": {
+    "message": "詐欺"
+  },
+  "opt_general": {
+    "message": "一般"
+  },
+  "opt_detections": {
+    "message": "検出"
+  },
+  "opt_lists": {
+    "message": "リスト"
+  },
+  "opt_senders": {
+    "message": "既知の送信者"
+  },
+  "opt_ai": {
+    "message": "ローカルAI"
+  },
+  "opt_backup": {
+    "message": "バックアップ"
+  },
+  "opt_detections_hint": {
+    "message": "各チェックへの Peeky の反応を選びます。「既定」は推奨レベルのままです。"
+  },
+  "lvl_default": {
+    "message": "既定"
+  },
+  "lvl_on": {
+    "message": "オン"
+  },
+  "lvl_off": {
+    "message": "オフ"
+  },
+  "lvl_info": {
+    "message": "メモ"
+  },
+  "lvl_warn": {
+    "message": "警告"
+  },
+  "lvl_high": {
+    "message": "強い警告"
+  },
+  "grp_identity": {
+    "message": "送信者の身元"
+  },
+  "grp_headers": {
+    "message": "ヘッダーと経路"
+  },
+  "grp_brand": {
+    "message": "ブランドとなりすまし"
+  },
+  "grp_links": {
+    "message": "リンク"
+  },
+  "grp_attachments": {
+    "message": "添付ファイル"
+  },
+  "grp_content": {
+    "message": "メッセージの内容"
+  },
+  "grp_context": {
+    "message": "個人のコンテキスト"
+  },
+  "grp_ai": {
+    "message": "ローカルAI"
+  },
+  "opt_hiddenTextMin": {
+    "message": "隠しテキスト：この文字数以上で警告"
+  },
+  "opt_imageOnlyMax": {
+    "message": "画像だけのメール：本文がこの文字数未満"
+  },
+  "list_trusted": {
+    "message": "信頼する送信者"
+  },
+  "list_trusted_hint": {
+    "message": "信頼するアドレスまたはドメイン。認証済みのメールはメモのみになります（危険な添付ファイル・リンク、振込先の変更を除く）。"
+  },
+  "list_blocked": {
+    "message": "ブロックした送信者"
+  },
+  "list_blocked_hint": {
+    "message": "常に危険と表示するアドレスまたはドメイン。"
+  },
+  "list_vip": {
+    "message": "保護する人"
+  },
+  "list_vip_hint": {
+    "message": "上司や会計担当など、なりすましに使われそうな人。別のアドレスからその名前で届いたメールを警告します。"
+  },
+  "list_org": {
+    "message": "組織のドメイン"
+  },
+  "list_org_hint": {
+    "message": "これらのドメイン以外から同僚の名前で届いたメールを警告します。あなた自身のアドレスのドメインは自動的に含まれます。"
+  },
+  "list_keyword": {
+    "message": "警告キーワード"
+  },
+  "list_keyword_hint": {
+    "message": "常に警告を出す単語やフレーズ。"
+  },
+  "ph_value": {
+    "message": "アドレスまたはドメイン"
+  },
+  "ph_name": {
+    "message": "名前"
+  },
+  "ph_email": {
+    "message": "メールアドレス"
+  },
+  "ph_domain": {
+    "message": "domain.jp"
+  },
+  "ph_keyword": {
+    "message": "単語またはフレーズ"
+  },
+  "btn_add": {
+    "message": "追加"
+  },
+  "btn_remove": {
+    "message": "削除"
+  },
+  "btn_trust": {
+    "message": "信頼する"
+  },
+  "btn_block": {
+    "message": "ブロック"
+  },
+  "btn_forget": {
+    "message": "忘れる"
+  },
+  "btn_clear_senders": {
+    "message": "すべて忘れる"
+  },
+  "btn_export": {
+    "message": "エクスポート"
+  },
+  "btn_import": {
+    "message": "インポート"
+  },
+  "btn_reset": {
+    "message": "すべてリセット"
+  },
+  "senders_count": {
+    "message": "記憶している送信者：$1"
+  },
+  "senders_search": {
+    "message": "検索…"
+  },
+  "senders_empty": {
+    "message": "まだ送信者はいません。Gmail でメールをいくつか開いてください。"
+  },
+  "col_sender": {
+    "message": "送信者"
+  },
+  "col_first": {
+    "message": "初回"
+  },
+  "col_count": {
+    "message": "メール数"
+  },
+  "ai_title": {
+    "message": "ローカルAIによる説明（試験運用）"
+  },
+  "ai_hint": {
+    "message": "Chrome に内蔵された AI（Gemini Nano）をあなたのパソコン上で使います。何も送信されません。警告を追加することはあっても、メールを安全と判断することはありません。新しい Chrome と十分な性能のパソコンが必要で、モデル（約2GB）は一度だけダウンロードされます。"
+  },
+  "ai_status_unavailable": {
+    "message": "このブラウザまたはパソコンでは利用できません。"
+  },
+  "ai_status_downloadable": {
+    "message": "ダウンロードできます。"
+  },
+  "ai_status_downloading": {
+    "message": "ダウンロード中… $1%"
+  },
+  "ai_status_available": {
+    "message": "準備完了。"
+  },
+  "ai_download": {
+    "message": "モデルをダウンロード"
+  },
+  "backup_hint": {
+    "message": "設定、リスト、既知の送信者をファイルに保存したり、復元したりします。"
+  },
+  "confirm_reset": {
+    "message": "すべての設定、リスト、既知の送信者を削除しますか？"
+  },
+  "confirm_clear": {
+    "message": "既知の送信者をすべて忘れますか？"
+  },
+  "import_done": {
+    "message": "インポートしました。"
+  },
+  "import_error": {
+    "message": "このファイルは Peeky のバックアップではありません。"
+  },
+  "opt_cacheHours": {
+    "message": "結果を記憶する時間（時間）"
+  },
+  "opt_cacheHours_hint": {
+    "message": "もう一度開いたメールはすぐに判定を表示します。0 = 毎回分析し直す。検出設定やリストを変更すると自動的に消去されます。"
+  },
+  "btn_clear_cache": {
+    "message": "記憶した結果を消去"
+  },
+  "cache_cleared": {
+    "message": "消去しました。"
+  },
+  "guard_title": {
+    "message": "注意：このリンクは危険な可能性があります"
+  },
+  "guard_dest": {
+    "message": "実際の移動先"
+  },
+  "guard_back": {
+    "message": "安全な場所に戻る"
+  },
+  "guard_open": {
+    "message": "それでも開く"
+  },
+  "opt_linkGuard": {
+    "message": "危険なリンクの前に警告ページを表示"
+  },
+  "opt_linkGuard_hint": {
+    "message": "Peeky が警告したリンクをクリックすると、まず理由を表示します。"
+  },
+  "lg_all": {
+    "message": "警告と強い警告"
+  },
+  "lg_high": {
+    "message": "強い警告のみ"
   }
 }

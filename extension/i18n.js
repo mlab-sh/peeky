@@ -11,7 +11,7 @@ export function detectLang() {
 }
 
 export async function getSettings() {
-  const s = await chrome.storage.sync.get({ lang: '', showSafe: true, theme: 'light', expert: false });
+  const s = await chrome.storage.sync.get({ lang: '', showSafe: true, theme: 'light', expert: false, ai: false, cacheHours: 24, linkGuard: 'all', rules: { levels: {} } });
   return { ...s, lang: LANGS[s.lang] ? s.lang : detectLang() };
 }
 
@@ -22,6 +22,7 @@ export async function loadT(lang) {
 
 // Turns an analyze() result (or null on failure) into ready-to-display text for report.js.
 export function localize(report, t, settings) {
+  const text = f => t('f_' + f.code, f.args.map(a => a.startsWith?.('@') ? t(a.slice(1)) : a));
   const verdict = report ? report.verdict : 'error';
   return {
     verdict,
@@ -29,7 +30,13 @@ export function localize(report, t, settings) {
     title: t('verdict_' + verdict),
     seeWhy: t('seeWhy'),
     hidden: verdict === 'ok' && !settings.showSafe,
-    findings: (report?.findings || []).map(f => ({ level: f.level, text: t('f_' + f.code, f.args) })),
+    // args starting with "@" are message keys (e.g. the AI's intent), translated too.
+    findings: (report?.findings || []).map(f => ({ level: f.level, text: text(f) })),
+    // Links that get a warning page when clicked (Settings: alerts and strong alerts / strong only / off).
+    risky: settings.linkGuard === 'off' ? [] : (report?.riskyLinks || [])
+      .map(r => ({ href: r.href, host: r.host, level: r.findings.some(f => f.level === 'high') ? 'high' : 'warn', reasons: r.findings.map(text) }))
+      .filter(r => settings.linkGuard !== 'high' || r.level === 'high'),
+    guard: { title: t('guard_title'), dest: t('guard_dest'), back: t('guard_back'), open: t('guard_open') },
     ...(settings.expert && report && { detailsTitle: t('expert_details'), details: detailRows(report.details) }),
   };
 }
@@ -44,9 +51,9 @@ function detailRows(d) {
     ['Auth server', v(d.authServer)], ['SPF', v(d.spf)], ['DKIM', v(d.dkim)], ['DMARC', v(d.dmarc)],
     ['DKIM domain', v(d.dkimDomain)], ['SPF domain', v(d.spfDomain)],
     ['ARC', d.arc ? `${d.arc}${d.forwarder ? ` (${d.forwarder})` : ''}` : '—'], ['BIMI', v(d.bimi)],
-    ['Hops', String(d.hops)], ['Origin', v(d.origin)], ['Date', v(d.date)], ['Message-ID', v(d.messageId)], ['Mailer', v(d.mailer)],
+    ['Hops', String(d.hops)], ['Origin', v(d.origin)], ['Date', v(d.date)], ['Message-ID', v(d.messageId)], ['Mailer', v(d.mailer)], ['Brand', v(d.brand)],
     ['From', v(d.from)], ['Return-Path', v(d.returnPath)], ['Reply-To', v(d.replyTo)],
-    ...d.links.map(l => ['Link', l.shown && l.shown !== l.host ? `${l.shown} → ${l.host}` : l.host]),
+    ...d.links.map(l => ['Link', (l.shown && l.shown !== l.host ? `${l.shown} → ${l.host}` : l.host) + (l.via?.length ? ` (via ${l.via.join(', ')})` : '')]),
     ...d.attachments.map(a => ['Attachment', a]),
   ];
 }

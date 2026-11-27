@@ -77,3 +77,66 @@ globalThis.peekyReport = function (view) {
   root.append(card);
   return host;
 };
+
+// Warning page shown over the mailbox when a risky link is clicked. "Go back" is focused (Enter / Escape = safe);
+// opening anyway is a deliberate second choice.
+globalThis.peekyGuard = function (view, risk, href) {
+  const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? '', className: cls || '' });
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'closed' });
+  root.append(Object.assign(document.createElement('style'), { textContent: `
+    .backdrop { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 24px;
+      background: rgb(15 23 42 / .45); font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .box { --bg: #fff; --text: #0F172A; --muted: #64748B; --line: #E2E8F0; --accent: #2563EB; --c: #DC2626; --tint: #FEF2F2;
+      width: min(520px, 100%); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 20px 50px rgb(15 23 42 / .25); padding: 22px 24px; }
+    .box.dark { --bg: #18181B; --text: #FAFAFA; --muted: #A1A1AA; --line: #27272A; --accent: #60A5FA; --c: #F87171; --tint: #2A0B0B; }
+    .box.warn { --c: #D97706; --tint: #FFFBEB; } .box.dark.warn { --c: #FBBF24; --tint: #2B1D05; }
+    .top { display: flex; gap: 10px; align-items: center; }
+    .led { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); flex: none; }
+    .brand { font-weight: 600; color: var(--c); }
+    h2 { font-size: 17px; margin: 14px 0 8px; letter-spacing: -.01em; }
+    ul { margin: 0 0 14px; padding-left: 18px; } li { margin: 4px 0; }
+    .dest { background: var(--tint); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 10px; padding: 10px 12px; margin-bottom: 18px; }
+    .dest small { display: block; color: var(--muted); font-size: 12px; }
+    .dest code { font: 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; word-break: break-all; }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    button { font: 500 14px inherit; font-family: inherit; height: 38px; padding: 0 16px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.link { border: 0; background: none; color: var(--muted); text-decoration: underline; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ` }));
+  const box = el('div', '', `box ${risk.level === 'high' ? '' : 'warn'} ${view.theme === 'dark' ? 'dark' : ''}`);
+  box.setAttribute('role', 'alertdialog');
+  box.setAttribute('aria-modal', 'true');
+  const title = el('h2', view.guard.title);
+  title.id = 'peeky-guard-title';
+  box.setAttribute('aria-labelledby', title.id);
+  const top = el('div', '', 'top');
+  top.append(el('span', '', 'led'), el('span', 'Peeky', 'brand'));
+  const ul = el('ul');
+  for (const r of risk.reasons) ul.append(el('li', r));
+  const dest = el('div', '', 'dest');
+  dest.append(el('small', view.guard.dest), el('code', risk.host));
+  const back = el('button', view.guard.back, 'primary');
+  const open = el('button', view.guard.open, 'link');
+  const actions = el('div', '', 'actions');
+  actions.append(open, back);
+  box.append(top, title, ul, dest, actions);
+  const backdrop = el('div', '', 'backdrop');
+  backdrop.append(box);
+  root.append(backdrop);
+
+  const previous = document.activeElement;
+  const close = () => { host.remove(); previous?.focus?.(); };
+  back.addEventListener('click', close);
+  open.addEventListener('click', () => { close(); window.open(href, '_blank', 'noopener,noreferrer'); });
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key === 'Tab') { e.preventDefault(); (root.activeElement === back ? open : back).focus(); } // keep focus in the dialog
+    e.stopPropagation(); // don't let Gmail's keyboard shortcuts react
+  });
+  document.body.append(host);
+  back.focus();
+};

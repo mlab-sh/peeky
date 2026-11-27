@@ -184,5 +184,347 @@
   },
   "f_bimi_ok": {
     "message": "Het logo van het merk is geverifieerd"
+  },
+  "f_brand_spoof": {
+    "message": "Hij beweert van $1 te komen, maar is verstuurd vanaf $2, dat niet van $1 is"
+  },
+  "f_brand_ok": {
+    "message": "Hij komt echt van $1"
+  },
+  "f_sender_lookalike": {
+    "message": "Het adres van de afzender gebruikt $1, een nabootsing van $2"
+  },
+  "f_link_brand_lookalike": {
+    "message": "Een link leidt naar $1, een nabootsing van $2"
+  },
+  "f_link_shortener": {
+    "message": "Een link verbergt zijn bestemming achter een linkverkorter ($1)"
+  },
+  "f_link_free_host": {
+    "message": "Een link leidt naar $1, gratis hosting die vaak wordt gebruikt voor nep-inlogpagina's"
+  },
+  "f_attachment_double": {
+    "message": "De bijlage $1 verbergt een programma achter een nep-documentextensie"
+  },
+  "f_attachment_rtlo": {
+    "message": "De naam van de bijlage gebruikt een verborgen teken om het echte type te verhullen: het is eigenlijk $1"
+  },
+  "f_attachment_fake_program": {
+    "message": "De bijlage $1 lijkt een document, maar is eigenlijk een programma"
+  },
+  "f_attachment_fake_html": {
+    "message": "De bijlage $1 lijkt een document, maar is eigenlijk een webpagina, vaak een nep-inlogformulier"
+  },
+  "f_attachment_fake_archive": {
+    "message": "De bijlage $1 lijkt een document, maar is eigenlijk een gecomprimeerd archief"
+  },
+  "f_first_contact": {
+    "message": "Dit is de eerste e-mail die je van deze afzender krijgt"
+  },
+  "f_trusted_sender": {
+    "message": "Deze afzender staat op je vertrouwde lijst"
+  },
+  "f_blocked_sender": {
+    "message": "$1 staat op je blokkeerlijst"
+  },
+  "f_vip_spoof": {
+    "message": "Hij gebruikt de naam van $1, maar komt van $2, wat niet hun adres is"
+  },
+  "f_colleague_spoof": {
+    "message": "Hij gebruikt de naam van $1, een collega die normaal vanaf $2 schrijft"
+  },
+  "f_urgency": {
+    "message": "Hij zet je onder tijdsdruk"
+  },
+  "f_threat": {
+    "message": "Hij bedreigt je (account sluiten, juridische stappen…)"
+  },
+  "f_credentials": {
+    "message": "Hij vraagt je in te loggen of persoonlijke of betaalgegevens te bevestigen"
+  },
+  "f_secrecy": {
+    "message": "Hij vraagt om geheimhouding of probeert te voorkomen dat je het bij anderen nagaat"
+  },
+  "f_payment_change": {
+    "message": "Hij meldt nieuwe bankgegevens: bevestig altijd telefonisch voordat je betaalt"
+  },
+  "f_gift_card_scam": {
+    "message": "Hij vraagt je cadeaukaarten te kopen en de codes te sturen, een klassieke oplichting"
+  },
+  "f_sextortion": {
+    "message": "Het is chantage waarbij cryptovaluta wordt geëist: niet betalen, niet antwoorden"
+  },
+  "f_crypto_address": {
+    "message": "Hij bevat een cryptovaluta-adres"
+  },
+  "f_zero_width": {
+    "message": "De naam $1 is gesplitst met onzichtbare tekens om filters te misleiden"
+  },
+  "f_zero_width_text": {
+    "message": "De tekst bevat onzichtbare tekens om filters te misleiden"
+  },
+  "f_hidden_text": {
+    "message": "Hij bevat een groot blok verborgen tekst om filters te misleiden"
+  },
+  "f_fake_reply": {
+    "message": "Hij lijkt een antwoord op een van je e-mails, maar dat is het niet"
+  },
+  "f_image_only": {
+    "message": "De hele e-mail is een afbeelding, een truc om de tekst voor filters te verbergen"
+  },
+  "f_callback_scam": {
+    "message": "Hij vraagt je $1 te bellen over een afschrijving of abonnement: zo stelen oplichters via de telefoon"
+  },
+  "f_custom_keyword": {
+    "message": "Hij bevat een van je waarschuwingswoorden: $1"
+  },
+  "f_ai_intent": {
+    "message": "De lokale AI denkt dat deze e-mail $1 is"
+  },
+  "intent_credential_theft": {
+    "message": "een poging om je wachtwoorden te stelen"
+  },
+  "intent_payment_fraud": {
+    "message": "een poging om je te laten betalen"
+  },
+  "intent_extortion": {
+    "message": "chantage"
+  },
+  "intent_malware": {
+    "message": "een poging om malware te installeren"
+  },
+  "intent_other_scam": {
+    "message": "oplichting"
+  },
+  "opt_general": {
+    "message": "Algemeen"
+  },
+  "opt_detections": {
+    "message": "Detecties"
+  },
+  "opt_lists": {
+    "message": "Lijsten"
+  },
+  "opt_senders": {
+    "message": "Bekende afzenders"
+  },
+  "opt_ai": {
+    "message": "Lokale AI"
+  },
+  "opt_backup": {
+    "message": "Back-up"
+  },
+  "opt_detections_hint": {
+    "message": "Kies hoe Peeky op elke controle reageert. ‘Standaard’ houdt het aanbevolen niveau."
+  },
+  "lvl_default": {
+    "message": "Standaard"
+  },
+  "lvl_on": {
+    "message": "Aan"
+  },
+  "lvl_off": {
+    "message": "Uit"
+  },
+  "lvl_info": {
+    "message": "Notitie"
+  },
+  "lvl_warn": {
+    "message": "Waarschuwing"
+  },
+  "lvl_high": {
+    "message": "Sterke waarschuwing"
+  },
+  "grp_identity": {
+    "message": "Identiteit van de afzender"
+  },
+  "grp_headers": {
+    "message": "Headers en route"
+  },
+  "grp_brand": {
+    "message": "Merken en nabootsingen"
+  },
+  "grp_links": {
+    "message": "Links"
+  },
+  "grp_attachments": {
+    "message": "Bijlagen"
+  },
+  "grp_content": {
+    "message": "Inhoud van het bericht"
+  },
+  "grp_context": {
+    "message": "Persoonlijke context"
+  },
+  "grp_ai": {
+    "message": "Lokale AI"
+  },
+  "opt_hiddenTextMin": {
+    "message": "Verborgen tekst: waarschuwing vanaf dit aantal tekens"
+  },
+  "opt_imageOnlyMax": {
+    "message": "E-mail met alleen afbeelding: minder dan dit aantal tekens tekst"
+  },
+  "list_trusted": {
+    "message": "Vertrouwde afzenders"
+  },
+  "list_trusted_hint": {
+    "message": "Adressen of domeinen die je vertrouwt. Hun geverifieerde e-mails krijgen alleen notities, behalve bij riskante bijlagen en links en gewijzigde bankgegevens."
+  },
+  "list_blocked": {
+    "message": "Geblokkeerde afzenders"
+  },
+  "list_blocked_hint": {
+    "message": "Adressen of domeinen die altijd als gevaarlijk worden gemarkeerd."
+  },
+  "list_vip": {
+    "message": "Beschermde personen"
+  },
+  "list_vip_hint": {
+    "message": "Mensen van wie oplichters de naam kunnen misbruiken, zoals je baas of boekhouder. Een e-mail met hun naam vanaf een ander adres wordt gemarkeerd."
+  },
+  "list_org": {
+    "message": "Domeinen van je organisatie"
+  },
+  "list_org_hint": {
+    "message": "De naam van een collega van buiten deze domeinen wordt gemarkeerd. Het domein van je eigen adres wordt automatisch meegenomen."
+  },
+  "list_keyword": {
+    "message": "Waarschuwingswoorden"
+  },
+  "list_keyword_hint": {
+    "message": "Woorden of zinnen die altijd een waarschuwing geven."
+  },
+  "ph_value": {
+    "message": "adres of domein"
+  },
+  "ph_name": {
+    "message": "Naam"
+  },
+  "ph_email": {
+    "message": "E-mailadres"
+  },
+  "ph_domain": {
+    "message": "domein.nl"
+  },
+  "ph_keyword": {
+    "message": "woord of zin"
+  },
+  "btn_add": {
+    "message": "Toevoegen"
+  },
+  "btn_remove": {
+    "message": "Verwijderen"
+  },
+  "btn_trust": {
+    "message": "Vertrouwen"
+  },
+  "btn_block": {
+    "message": "Blokkeren"
+  },
+  "btn_forget": {
+    "message": "Vergeten"
+  },
+  "btn_clear_senders": {
+    "message": "Alles vergeten"
+  },
+  "btn_export": {
+    "message": "Exporteren"
+  },
+  "btn_import": {
+    "message": "Importeren"
+  },
+  "btn_reset": {
+    "message": "Alles resetten"
+  },
+  "senders_count": {
+    "message": "$1 afzenders onthouden"
+  },
+  "senders_search": {
+    "message": "Zoeken…"
+  },
+  "senders_empty": {
+    "message": "Nog geen afzenders: open een paar e-mails in Gmail."
+  },
+  "col_sender": {
+    "message": "Afzender"
+  },
+  "col_first": {
+    "message": "Eerst gezien"
+  },
+  "col_count": {
+    "message": "E-mails"
+  },
+  "ai_title": {
+    "message": "Uitleg door lokale AI (experimenteel)"
+  },
+  "ai_hint": {
+    "message": "Gebruikt de AI die in Chrome is ingebouwd (Gemini Nano), op je computer: er wordt niets verstuurd. Hij kan een waarschuwing toevoegen maar verklaart een e-mail nooit veilig. Vereist een recente Chrome en een krachtige genoeg computer; het model (ongeveer 2 GB) wordt één keer gedownload."
+  },
+  "ai_status_unavailable": {
+    "message": "Niet beschikbaar op deze browser of computer."
+  },
+  "ai_status_downloadable": {
+    "message": "Klaar om te downloaden."
+  },
+  "ai_status_downloading": {
+    "message": "Downloaden… $1%"
+  },
+  "ai_status_available": {
+    "message": "Klaar."
+  },
+  "ai_download": {
+    "message": "Model downloaden"
+  },
+  "backup_hint": {
+    "message": "Sla je instellingen, lijsten en bekende afzenders op in een bestand, of zet ze terug."
+  },
+  "confirm_reset": {
+    "message": "Alle instellingen, lijsten en bekende afzenders verwijderen?"
+  },
+  "confirm_clear": {
+    "message": "Alle bekende afzenders vergeten?"
+  },
+  "import_done": {
+    "message": "Geïmporteerd."
+  },
+  "import_error": {
+    "message": "Dit bestand is geen Peeky-back-up."
+  },
+  "opt_cacheHours": {
+    "message": "Resultaten onthouden (uren)"
+  },
+  "opt_cacheHours_hint": {
+    "message": "Een opnieuw geopende e-mail toont meteen zijn oordeel. 0 = altijd opnieuw controleren. Wordt automatisch gewist als je detecties of lijsten wijzigt."
+  },
+  "btn_clear_cache": {
+    "message": "Opgeslagen resultaten wissen"
+  },
+  "cache_cleared": {
+    "message": "Gewist."
+  },
+  "guard_title": {
+    "message": "Let op: deze link lijkt gevaarlijk"
+  },
+  "guard_dest": {
+    "message": "Hij leidt eigenlijk naar"
+  },
+  "guard_back": {
+    "message": "Terug naar veilig"
+  },
+  "guard_open": {
+    "message": "Toch openen"
+  },
+  "opt_linkGuard": {
+    "message": "Waarschuwingspagina vóór riskante links"
+  },
+  "opt_linkGuard_hint": {
+    "message": "Als je klikt op een link die Peeky heeft gemarkeerd, legt het eerst uit waarom."
+  },
+  "lg_all": {
+    "message": "Waarschuwingen en sterke waarschuwingen"
+  },
+  "lg_high": {
+    "message": "Alleen sterke waarschuwingen"
   }
 }

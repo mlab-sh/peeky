@@ -1,4 +1,7 @@
 // Parse a raw .eml and flag phishing signals. Pure function: runs in the browser and in Node.
+import BRANDS from './brands.js';
+import { skeleton, SERVICE_WORDS } from './names.js';
+import PHRASE_LISTS from './phrases.js';
 
 const DANGEROUS_EXT = /\.(exe|scr|com|pif|bat|cmd|msi|js|jse|vbs|vbe|wsf|hta|jar|ps1|lnk|iso|img|vhdx?|html?|svg|docm|xlsm|pptm)$/i;
 const IP_HOST = /^\d{1,3}(\.\d{1,3}){3}$|^\[/;
@@ -50,6 +53,23 @@ function decodeBody(body, enc = '', charset) {
 
 const param = (s, name) => decodeWords(new RegExp(`${name}\\*?=\\s*"?([^";]+)"?`, 'i').exec(s || '')?.[1]?.trim());
 
+// First bytes of an attachment, as a binary string, to identify what it really is.
+function fileHead(body, enc = '') {
+  if (enc.trim().toLowerCase() !== 'base64') return body.slice(0, 300);
+  const b64 = body.replace(/\s/g, '').slice(0, 400);
+  try { return atob(b64.slice(0, b64.length - (b64.length % 4))); } catch { return ''; }
+}
+function magicKind(head) {
+  if (/^(MZ|\x7fELF|\xca\xfe\xba\xbe|\xcf\xfa\xed\xfe|\xce\xfa\xed\xfe|#!)/.test(head)) return 'program';
+  if (/^(PK\x03\x04|Rar!|7z\xbc\xaf|\x1f\x8b)/.test(head)) return 'archive';
+  if (/^(\xef\xbb\xbf)?\s*<(!doctype\s+html|html|head|body|script|form|svg)\b/i.test(head)) return 'html';
+  return null;
+}
+const BIDI_ALL = /[\u202a-\u202e\u2066-\u2069\u200e\u200f]/g;
+const BIDI = /[\u202a-\u202e\u2066-\u2069\u200e\u200f]/; // no g flag: .test() on a global regex keeps state between calls
+const DOC_EXT = /\.(pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|csv|jpe?g|png|gif|bmp|heic|webp|mp3|mp4|wav)$/i;
+const DOUBLE_EXT = /\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|gif|txt|zip|rar)\s*\.[a-z0-9]+$/i;
+
 function walk(text, out, depth = 0) {
   const { head, body } = split(text);
   const h = parseHeaders(head);
@@ -63,7 +83,10 @@ function walk(text, out, depth = 0) {
     return;
   }
   const filename = param(h['content-disposition']?.[0], 'filename') || param(ct, 'name');
-  if (filename) out.attachments.push(filename);
+  if (filename) {
+    out.attachments.push(filename);
+    out.files.push({ name: filename, head: fileHead(body, h['content-transfer-encoding']?.[0]) });
+  }
   else if (/^text\//i.test(ct)) out.parts.push({ html: /html/i.test(ct), text: decodeBody(body, h['content-transfer-encoding']?.[0], param(ct, 'charset')) });
 }
 
@@ -78,23 +101,292 @@ export function addr(s = '') {
 // ponytail: naive "last two labels" — wrong for co.uk / gouv.fr etc. Swap in a Public Suffix List if false positives bite.
 const base = d => (d || '').toLowerCase().replace(/\.$/, '').split('.').slice(-2).join('.');
 
+// Which brand a display name claims to be, if any, and whether the name is only that brand (plus words like
+// "service", "security", "support"). Ambiguous brand names (Orange, Free, Apple…) only count in that strict form,
+// so "Marie Orange" isn't taken for the phone company.
+// A brand's own display name ("Impots.gouv", "Canal+") always counts as one of its names.
+const BRAND_NAMES = new Map(BRANDS.map(b => [b, [...new Set([...b.names, skeleton(b.brand)])]]));
+
+export function claimedBrand(text, { allowAmbiguous = true } = {}) {
+  const sk = skeleton(text);
+  if (!sk) return null;
+  const padded = ` ${sk} `, squashed = sk.replace(/ /g, '');
+  let best = null;
+  for (const b of BRANDS) {
+    if (b.ambiguous && !allowAmbiguous) continue;
+    for (const n of BRAND_NAMES.get(b)) {
+      const latin = /^[\p{Script=Latin}\p{N} ]+$/u.test(n);
+      const asWords = padded.includes(` ${n} `);
+      // Non-Latin names (ペイパル, 三井住友) have no spaces to cut words on. Short ones (リトル, アクサ) are also ordinary
+      // words once accents are folded, so they must be the whole name; ambiguous brands never match partially.
+      const bare = n.replace(/ /g, '');
+      const hit = !latin
+        ? squashed === bare || (bare.length >= 5 && !b.ambiguous && squashed.includes(bare))
+        : asWords || (!b.ambiguous && n.length >= 5 && squashed.includes(bare));
+      if (!hit) continue;
+      const rest = asWords ? padded.replace(` ${n} `, ' ').trim().split(' ').filter(Boolean) : [];
+      const pure = latin ? (asWords ? rest.every(w => SERVICE_WORDS.has(w)) : squashed.length <= n.replace(/ /g, '').length + 12) : true;
+      if (b.ambiguous && !pure) continue;
+      if (!best || n.length > best.len) best = { brand: b, pure, len: n.length };
+    }
+  }
+  return best;
+}
+export const isOfficial = (brand, domain) => brand.domains.some(d => domain === d || domain.endsWith('.' + d));
+
+// ---- Look-alike domains -------------------------------------------------------------------------------------------
+
+// RFC 3492 punycode decoding, so "xn--pypal-4ve.com" is judged as the "pаypal.com" (Cyrillic а) the user actually sees.
+function punyDecode(input) {
+  const BASE = 36, TMIN = 1, TMAX = 26;
+  let n = 128, i = 0, bias = 72;
+  const dash = input.lastIndexOf('-');
+  const out = dash > 0 ? [...input.slice(0, dash)].map(c => c.codePointAt(0)) : [];
+  for (let p = dash > 0 ? dash + 1 : 0; p < input.length;) {
+    const old = i;
+    for (let w = 1, k = BASE; ; k += BASE) {
+      const c = input.charCodeAt(p++);
+      const digit = c >= 48 && c <= 57 ? c - 22 : c >= 65 && c <= 90 ? c - 65 : c >= 97 && c <= 122 ? c - 97 : BASE;
+      if (digit >= BASE || p > input.length) throw new Error('bad punycode');
+      i += digit * w;
+      const t = k <= bias ? TMIN : k >= bias + TMAX ? TMAX : k - bias;
+      if (digit < t) break;
+      w *= BASE - t;
+    }
+    const len = out.length + 1;
+    let delta = old === 0 ? Math.floor((i - old) / 700) : Math.floor((i - old) / 2);
+    delta += Math.floor(delta / len);
+    let k = 0;
+    for (; delta > 455; k += BASE) delta = Math.floor(delta / 35);
+    bias = k + Math.floor(36 * delta / (delta + 38));
+    n += Math.floor(i / len);
+    i %= len;
+    out.splice(i++, 0, n);
+  }
+  return String.fromCodePoint(...out);
+}
+export const unicodeHost = host => host.split('.').map(l => {
+  if (!l.startsWith('xn--')) return l;
+  try { return punyDecode(l.slice(4)); } catch { return l; }
+}).join('.');
+
+// A label mixing alphabets (Latin "p" + Cyrillic "а") is the homoglyph trick; bücher.de or 例え.jp are just normal names.
+const SCRIPTS = [/\p{Script=Latin}/u, /\p{Script=Cyrillic}/u, /\p{Script=Greek}/u];
+export const mixedScripts = host => unicodeHost(host).split('.').some(l => SCRIPTS.filter(r => r.test(l)).length > 1);
+
+// The label people read as "the name": paypal in paypal.com, barclays in barclays.co.uk.
+const SECOND_LEVEL = new Set(['co.uk', 'org.uk', 'gov.uk', 'ac.uk', 'com.br', 'com.au', 'co.jp', 'ne.jp', 'or.jp', 'com.mx',
+  'co.in', 'com.cn', 'com.tr', 'co.za', 'com.ar', 'gouv.fr', 'co.nz', 'com.sg', 'com.hk', 'nu.com']);
+function coreLabel(d) {
+  const l = d.split('.');
+  if (l.length >= 3 && SECOND_LEVEL.has(l.slice(-2).join('.'))) return l.at(-3);
+  return l.length >= 2 ? l.at(-2) : l[0];
+}
+
+// Damerau-Levenshtein (optimal string alignment): typos, missing/extra/swapped letters.
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+const OFFICIAL = BRANDS.flatMap(brand => brand.domains.map(domain => {
+  const core = coreLabel(domain);
+  return { brand, domain, core, sk: skeleton(core).replace(/ /g, '') };
+})).sort((a, b) => (b.domain.endsWith('.com') - a.domain.endsWith('.com')) || a.domain.length - b.domain.length); // show paypal.com, not paypal.co.uk
+// Words scammers glue to a brand: paypal-secure, amazon-login, secure-microsoft. Kept tight on purpose:
+// cdn, images, mail, news… are common in real brand-owned domains.
+const RISKY = new Set(['login', 'signin', 'logon', 'verify', 'verification', 'secure', 'security', 'account', 'accounts',
+  'update', 'confirm', 'billing', 'payment', 'unlock', 'support', 'helpdesk', 'recovery', 'auth', 'alert', 'suspended',
+  'refund', 'remboursement', 'connexion', 'compte', 'client', 'clients', 'validation', 'identity', 'wallet', 'claim']);
+
+// Does this domain imitate a known brand's official domain? Returns { brand, real, deliberate } or null.
+// deliberate = look-alike letters or the real domain used as a subdomain: never accidental, always reported.
+// Otherwise (typo, brand + trap word) the caller only reports it if the email talks about that brand.
+export function lookalikeOf(domain) {
+  if (!domain || OFFICIAL.some(o => domain === o.domain || domain.endsWith('.' + o.domain))) return null;
+  // paypal.com.evil.ru — but not paypal.com.br, a regional site that just isn't in our list.
+  for (const o of OFFICIAL) {
+    const at = domain.indexOf(o.domain + '.');
+    if (at < 0 || (at > 0 && domain[at - 1] !== '.')) continue;
+    const rest = domain.slice(at + o.domain.length + 1);
+    if (!(/^[a-z]{2,3}$/.test(rest))) return { brand: o.brand, real: o.domain, deliberate: true };
+  }
+  const shown = coreLabel(unicodeHost(domain));
+  const sk = skeleton(shown).replace(/ /g, '');
+  for (const o of OFFICIAL) {
+    if (o.core.length >= 4 && sk === o.sk && shown !== o.core) return { brand: o.brand, real: o.domain, deliberate: true };
+  }
+  for (const o of OFFICIAL) {
+    if (o.brand.ambiguous || o.core.length < 5 || !/^[a-z0-9-]+$/.test(shown)) continue;
+    const dist = editDistance(shown, o.core);
+    const parts = shown.split('-');
+    const combo = (parts.length > 1 && parts.includes(o.core) && parts.some(p => RISKY.has(p)))
+      || [...RISKY].some(w => shown === o.core + w || shown === w + o.core);
+    if (dist === 1 || (o.core.length >= 9 && dist === 2) || combo) return { brand: o.brand, real: o.domain, deliberate: false };
+  }
+  return null;
+}
+
+// ---- Links: unwrap redirect wrappers, shorteners, free hosting -----------------------------------------------------
+
+// Corporate filters and trackers rewrite links; judge where the click really ends up.
+function unwrapOnce(url) {
+  const h = url.hostname.toLowerCase(), p = url.searchParams;
+  if (h.endsWith('.safelinks.protection.outlook.com')) return p.get('url'); // Microsoft Defender Safe Links
+  if (h === 'urldefense.proofpoint.com' && url.pathname.startsWith('/v2/url')) {   // Proofpoint v2: "-3A" escapes, "_" for "/"
+    return p.get('u')?.replace(/_/g, '/').replace(/-([0-9A-Fa-f]{2})/g, (_, x) => String.fromCharCode(parseInt(x, 16)));
+  }
+  if (h === 'urldefense.com') return /\/v3\/__(.+?)__;/.exec(url.pathname + url.search)?.[1]; // Proofpoint v3
+  // Google (url?q=), Facebook (l.php?u=), LinkedIn and the many trackers that carry the target in a parameter.
+  for (const k of ['url', 'u', 'q', 'target', 'dest', 'destination', 'redirect', 'redirect_url', 'redirect_uri', 'link', 'to', 'goto', 'r', 'l']) {
+    const v = p.get(k);
+    if (v && /^https?:\/\//i.test(v)) return v;
+  }
+  return null;
+}
+// ponytail: Mimecast and emailing tools (Mailchimp, Sendgrid…) use opaque IDs; unwrapping those needs a network request.
+export function resolveLink(href) {
+  let url;
+  try { url = new URL(href); } catch { return null; }
+  const via = [];
+  for (let i = 0; i < 5; i++) {
+    const next = unwrapOnce(url);
+    if (!next) break;
+    try { const u = new URL(next); via.push(url.hostname); url = u; } catch { break; }
+  }
+  return { url, via };
+}
+
+const isListed = (set, host) => [...set].some(d => host === d || host.endsWith('.' + d));
+const SHORTENERS = new Set(['bit.ly', 'bitly.com', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'rebrand.ly',
+  'cutt.ly', 'shorturl.at', 'rb.gy', 't.ly', 'tiny.cc', 's.id', 'bit.do', 'lnkd.in', 'qrco.de', 'short.io', 'shorte.st',
+  'v.gd', 'tr.im', 'x.co', 'soo.gd', 'clck.ru', 'u.to', 'urlz.fr', 'bl.ink', 'tiny.one']);
+// Free hosting where anyone can publish a page in minutes: where most fake login pages live.
+const FREE_HOSTS = new Set(['firebaseapp.com', 'web.app', 'pages.dev', 'workers.dev', 'netlify.app', 'vercel.app',
+  'herokuapp.com', 'glitch.me', 'github.io', 'gitlab.io', 'repl.co', 'replit.dev', 'replit.app', 'onrender.com',
+  'azurewebsites.net', 'blob.core.windows.net', 'web.core.windows.net', 'storage.googleapis.com', 'firebasestorage.googleapis.com',
+  'appspot.com', 's3.amazonaws.com', 'r2.dev', 'wixsite.com', 'weebly.com', '000webhostapp.com', 'square.site',
+  'godaddysites.com', 'webflow.io', 'framer.app', 'framer.website', 'carrd.co', 'notion.site', 'ngrok.io', 'ngrok-free.app',
+  'ngrok.app', 'trycloudflare.com', 'ipfs.io', 'dweb.link', 'cloudflare-ipfs.com', 'w3s.link', 'nftstorage.link',
+  'forms.gle', 'jotform.com', 'typeform.com', 'surge.sh', 'fly.dev', 'translate.goog']);
+const FREE_PATHS = [['docs.google.com', '/forms'], ['sites.google.com', '/'], ['forms.office.com', '/'], ['forms.microsoft.com', '/']];
+// Tunnels and IPFS have next to no legitimate use in an email.
+const ALWAYS_RISKY = /(^|\.)(ngrok\.io|ngrok-free\.app|ngrok\.app|trycloudflare\.com|ipfs\.io|dweb\.link|cloudflare-ipfs\.com|w3s\.link|nftstorage\.link)$/;
+function freeHost(url) {
+  const h = url.hostname.toLowerCase();
+  const d = [...FREE_HOSTS].find(d => h === d || h.endsWith('.' + d));
+  if (d) return d;
+  const fp = FREE_PATHS.find(([host, path]) => h === host && url.pathname.startsWith(path));
+  return fp ? fp[0] + (fp[1] === '/' ? '' : fp[1]) : null;
+}
+const CRED_WORDS = ['login', 'log in', 'sign in', 'signin', 'connexion', 'connectez vous', 'identifiant', 'identifiants',
+  'password', 'mot de passe', 'verify', 'verifier', 'verification', 'confirm', 'confirmer', 'account', 'compte', 'update',
+  'mettre a jour', 'suspended', 'suspendu', 'unlock', 'debloquer', 'contrasena', 'passwort', 'konto', 'conta', 'senha'].map(skeleton);
+
 // self: the mailbox owner's address, if known. Lets us recognize the user's own sent mail.
-export function analyze(raw, { self = '' } = {}) {
+// ---- Content helpers ------------------------------------------------------------------------------------------------
+const PHRASES = Object.fromEntries(Object.entries(PHRASE_LISTS).map(([k, v]) => [k, [...new Set(v.map(skeleton))]]));
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const ZERO_WIDTH_ALL = /[​-‍⁠﻿­]/g;
+const ZERO_WIDTH_IN_WORD = /\p{L}[​-‍⁠﻿­]+\p{L}/gu;
+// ponytail: regex over inline styles; misses hiding done through <style> classes.
+const HIDDEN_BLOCK = /<(div|span|p|td|font|a)\b[^>]*style\s*=\s*["'][^"']*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?:px|pt|em|rem|%)?(?=\s*[;"'])|opacity\s*:\s*0(?:\.0+)?(?=\s*[;"'])|max-height\s*:\s*0(?:px)?(?=\s*[;"']))[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi;
+const FREEMAIL = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'outlook.fr', 'hotmail.com', 'hotmail.fr', 'live.com',
+  'live.fr', 'msn.com', 'yahoo.com', 'yahoo.fr', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'proton.me', 'protonmail.com',
+  'gmx.com', 'gmx.de', 'gmx.fr', 'web.de', 'mail.com', 'laposte.net', 'orange.fr', 'wanadoo.fr', 'free.fr', 'sfr.fr',
+  'yandex.ru', 'mail.ru', 'qq.com', '163.com', '126.com', 'naver.com']);
+// Still dangerous from a sender the user trusts: that account may have been hacked.
+const KEEP_FOR_TRUSTED = new Set(['attachment', 'attachment_double', 'attachment_rtlo', 'attachment_fake_program',
+  'attachment_fake_html', 'link_ip', 'link_brand_lookalike', 'payment_change', 'blocked_sender', 'custom_keyword']);
+
+const inList = (entries, email, domain) => (entries || []).some(v => {
+  v = String(v).trim().toLowerCase().replace(/^@/, '');
+  return v && (v === email || (!v.includes('@') && !!domain && (domain === v || domain.endsWith('.' + v))));
+});
+
+// IBANs with a valid checksum (ISO 13616 mod 97), so random reference numbers don't count.
+export function validIban(s) {
+  s = s.replace(/\s/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)) return false;
+  let m = 0;
+  for (const c of s.slice(4) + s.slice(0, 4)) m = Number(String(m) + (c >= 'A' ? c.charCodeAt(0) - 55 : c)) % 97;
+  return m === 1;
+}
+function findIbans(text) {
+  const out = [];
+  for (const [cand] of text.matchAll(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,34}/g)) {
+    // the pattern can run into the next word ("… 189 BIC"): trim from the end until the checksum holds
+    let c = cand.replace(/ /g, '');
+    while (c.length >= 15 && !validIban(c)) c = c.slice(0, -1);
+    if (c.length >= 15) out.push(c);
+  }
+  return out;
+}
+// Crypto wallets: Bitcoin bech32 (checksum verified), legacy Bitcoin, Ethereum.
+function bech32ok(a) {
+  const C = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l', G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  a = a.toLowerCase();
+  const sep = a.lastIndexOf('1'), hrp = a.slice(0, sep), data = [...a.slice(sep + 1)].map(c => C.indexOf(c));
+  if (data.includes(-1)) return false;
+  let chk = 1;
+  for (const v of [...[...hrp].map(c => c.charCodeAt(0) >> 5), 0, ...[...hrp].map(c => c.charCodeAt(0) & 31), ...data]) {
+    const top = chk >> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((top >> i) & 1) chk ^= G[i];
+  }
+  return chk === 1 || chk === 0x2bc830a3;
+}
+function findWallets(text) {
+  return [
+    ...[...text.matchAll(/\bbc1[ac-hj-np-z02-9]{11,71}\b/gi)].map(m => m[0]).filter(bech32ok),
+    ...[...text.matchAll(/\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b/g)].map(m => m[0]).filter(a => /\d/.test(a) && /[a-z]/.test(a) && /[A-Z]/.test(a)),
+    ...[...text.matchAll(/\b0x[a-fA-F0-9]{40}\b/g)].map(m => m[0]),
+  ];
+}
+
+// Shared by analyze() and the background (which may add the local AI's opinion afterwards).
+export function scoreOf(findings) {
+  const score = findings.reduce((s, f) => s + ({ high: 3, warn: 1 }[f.level] || 0), 0);
+  return { score, verdict: score >= 3 ? 'danger' : score >= 1 ? 'suspect' : 'ok' };
+}
+// Who sent it, without running the whole analysis: the background needs it to look up the local database first.
+export function senderOf(raw) {
+  const h = parseHeaders(split(raw).head);
+  return { ...addr(h.from?.[0]), messageId: h['message-id']?.[0]?.trim() || '' };
+}
+
+// context: what the local database knows (seen sender, lists). rules: the user's settings for each check.
+//   rules.levels = { code: 'off' | 'info' | 'warn' | 'high' } overrides the built-in level of any check.
+export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   const findings = [];
-  const seen = new Set();
+  const seen = new Map();
   // Findings carry a code + args; the UI turns them into plain-language text in the user's language.
   const flag = (level, code, ...args) => {
+    const forced = rules.levels?.[code];
+    if (forced === 'off') return;
+    if (forced && level !== 'ok') level = forced;
     const key = code + args.join('|');
-    if (!seen.has(key)) { seen.add(key); findings.push({ level, code, args }); }
+    if (!seen.has(key)) seen.set(key, findings[findings.push({ level, code, args }) - 1]);
+    return seen.get(key); // the finding, so links can point at the reasons they were flagged for
   };
+  const outerFlag = flag;
+  let confirmed = false; // sender identity verified (SPF/DKIM/DMARC or own sent mail)
 
   const h = parseHeaders(split(raw).head);
-  const out = { parts: [], attachments: [] };
+  const out = { parts: [], attachments: [], files: [] };
   walk(raw, out);
 
   const from = addr(h.from?.[0]);
   if (!from.domain) flag('high', 'from_missing');
-  if (from.domain.includes('xn--')) flag('warn', 'from_lookalike', from.domain);
+
 
   // Authentication-Results: the topmost one is added by the receiving server; lower ones can be forged by the sender.
   const authRaw = h['authentication-results']?.[0] || '';
@@ -116,16 +408,16 @@ export function analyze(raw, { self = '' } = {}) {
   const forwarded = arc === 'pass' && (/\bdmarc=pass/.test(arcOrig) || (/\bspf=pass/.test(arcOrig) && /\bdkim=pass/.test(arcOrig)));
 
   const ownSent = !authRaw && self && from.email === self.toLowerCase();
-  if (ownSent) flag('info', 'own_message');
+  if (ownSent) { confirmed = true; flag('info', 'own_message'); }
   else if (forwarded && [res.spf, res.dkim, res.dmarc].some(r => r !== 'pass')) {
-    flag('ok', 'auth_ok'); flag('info', 'forwarded', forwarder || '?');
+    (confirmed = true, flag('ok', 'auth_ok')); flag('info', 'forwarded', forwarder || '?');
   } else {
     for (const k of ['spf', 'dkim', 'dmarc']) if (res[k] && res[k] !== 'pass') flag('high', `${k}_fail`);
     if (!res.spf || !res.dkim) flag('warn', 'auth_unknown');
     else if (!res.dmarc) {
       // No DMARC record: Gmail just omits it. If SPF/DKIM passed for the sender's own domain, identity still holds.
-      if (aligned) { flag('ok', 'auth_ok'); flag('info', 'dmarc_missing'); } else flag('warn', 'auth_unknown');
-    } else if (res.spf === 'pass' && res.dkim === 'pass' && res.dmarc === 'pass') flag('ok', 'auth_ok');
+      if (aligned) { (confirmed = true, flag('ok', 'auth_ok')); flag('info', 'dmarc_missing'); } else flag('warn', 'auth_unknown');
+    } else if (res.spf === 'pass' && res.dkim === 'pass' && res.dmarc === 'pass') (confirmed = true, flag('ok', 'auth_ok'));
   }
   // BIMI: the receiver checked the brand's registered logo. Only trusted from the receiver's own header.
   const bimi = /\bbimi=(\w+)/.exec(auth)?.[1] || null;
@@ -159,6 +451,59 @@ export function analyze(raw, { self = '' } = {}) {
   if (BULK.test(mailer)) flag('warn', 'bulk_tool', mailer);
   else if (/phpmailer/i.test(mailer) || h['x-php-originating-script'] || h['x-php-script']) flag('info', 'web_script');
 
+  // Brand impersonation: the name says "PayPal" but the address isn't one of PayPal's official domains.
+  // The address's local part counts too ("paypal-service@evil.ru"), but not for ambiguous names (orange@gmail.com is a person).
+  const claim = claimedBrand(from.name) || claimedBrand(from.email.split('@')[0], { allowAmbiguous: false });
+  if (claim && from.domain) {
+    if (isOfficial(claim.brand, from.domain)) flag('ok', 'brand_ok', claim.brand.brand);
+    // Softer when the brand is only mentioned ("Les offres Amazon du jour") or the sender has a verified logo (BIMI:
+    // a registered trademark owner our list may simply not know yet).
+    else flag(claim.pure && bimi !== 'pass' ? 'high' : 'warn', 'brand_spoof', claim.brand.brand, from.domain);
+  }
+
+  // What the email talks about: a typo or "brand + trap word" domain is only reported when the email mentions that brand.
+  const text = out.parts.map(p => p.html ? p.text.replace(/<style[\s\S]*?<\/style>|<[^>]+>/gi, ' ') : p.text).join(' ').slice(0, 50000);
+  const about = ` ${skeleton([from.name, decodeWords(h.subject?.[0] || ''), text].join(' '))} `;
+  const mentions = brand => BRAND_NAMES.get(brand).some(n => about.includes(` ${n} `));
+  const imitation = domain => {
+    const l = lookalikeOf(domain);
+    return l && (l.deliberate || mentions(l.brand)) ? l : null;
+  };
+  const fromFake = imitation(from.domain);
+  if (!fromFake && mixedScripts(from.domain)) flag('warn', 'from_lookalike', unicodeHost(from.domain));
+  if (fromFake && fromFake.brand !== claim?.brand) flag('high', 'sender_lookalike', from.domain, fromFake.real);
+  const rtEarly = addr(h['reply-to']?.[0]);
+  const rtFake = rtEarly.domain !== from.domain && imitation(rtEarly.domain);
+  if (rtFake) flag('high', 'sender_lookalike', rtEarly.domain, rtFake.real);
+
+  // ---- Personal context, from the local database ----
+  const trusted = inList(context.trusted, from.email, from.domain);
+  if (inList(context.blocked, from.email, from.domain)) flag('high', 'blocked_sender', from.email);
+  const trustedConfirmed = trusted && confirmed; // a trusted address is only trusted when it isn't forged
+  if (trustedConfirmed) flag('ok', 'trusted_sender');
+  const nameKey = skeleton(from.name);
+  const fullName = nameKey.split(' ').length >= 2; // "Marc" alone collides with every other Marc
+  // VIPs: their name, from an address that isn't theirs.
+  for (const v of context.vips || []) {
+    const vk = skeleton(v.label || '');
+    if (vk && ` ${nameKey} `.includes(` ${vk} `) && from.email !== (v.value || '').toLowerCase()) flag('high', 'vip_spoof', v.label, from.email);
+  }
+  // Colleagues: a full name only ever seen from the organization's domain, now writing from outside it.
+  const selfDomain = self.split('@')[1]?.toLowerCase();
+  const org = [...(context.orgDomains || []), ...(selfDomain && !FREEMAIL.has(selfDomain) ? [selfDomain] : [])];
+  const inOrg = d => org.some(o => d === o || d.endsWith('.' + o));
+  if (fullName && from.domain && !inOrg(from.domain)) {
+    const colleague = (context.sameName || []).find(s => s.email !== from.email && inOrg(s.domain));
+    if (colleague) flag('high', 'colleague_spoof', from.name, colleague.email);
+  }
+  // context.seen: null = never seen before, undefined = no history available (e.g. tests, dropped file).
+  const firstContact = !ownSent && context.seen === null;
+  if (firstContact) flag('info', 'first_contact');
+  // Content signals (urgency, threats…) stay notes only for a sender both verified AND already seen before:
+  // a scammer's own domain passes SPF/DKIM too.
+  const known = confirmed && !!context.seen;
+  const soft = known ? 'info' : 'warn';
+
   const nameEmail = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(from.name)?.[0]?.toLowerCase();
   if (nameEmail && nameEmail !== from.email) flag('high', 'display_spoof', nameEmail, from.email);
 
@@ -168,38 +513,125 @@ export function analyze(raw, { self = '' } = {}) {
   const rt = addr(h['reply-to']?.[0]);
   if (rt.domain && from.domain && base(rt.domain) !== base(from.domain)) flag('warn', 'reply_to', rt.email);
 
+  // Credential context: talk of logging in / verifying, or of a known brand. Free-hosting links only become an alert then.
+  const credContext = CRED_WORDS.some(w => about.includes(` ${w} `)) || BRANDS.some(mentions);
+
   const links = [];
-  // ponytail: regex over HTML, not a DOM parser — good enough for <a href>, misses links built by CSS/JS tricks.
-  for (const p of out.parts.filter(p => p.html)) {
-    for (const [, href, inner] of p.text.matchAll(/<a\b[^>]*?href\s*=\s*["']?([^"'\s>]+)[^>]*>([\s\S]*?)<\/a>/gi)) {
-      let url;
-      try { url = new URL(href.replace(/&amp;/g, '&')); } catch { continue; }
-      if (!/^https?:$/.test(url.protocol)) continue;
-      // Google (Docs, Calendar, Groups…) wraps links as google.com/url?q=<real link>: judge the real destination.
-      if (/(^|\.)google\.[a-z.]+$/.test(url.hostname) && url.pathname === '/url') {
-        try { url = new URL(url.searchParams.get('q') || url.searchParams.get('url')); } catch { /* keep the wrapper */ }
-      }
-      const host = url.hostname;
-      if (IP_HOST.test(host)) flag('high', 'link_ip', host);
-      if (host.includes('xn--')) flag('warn', 'link_lookalike', host);
-      const shown = DOMAIN_IN_TEXT.exec(inner.replace(/<[^>]+>/g, ' '))?.[1];
-      if (shown && base(shown) !== base(host)) flag('high', 'link_mismatch', shown, host);
-      if (links.length < 30 && !links.some(l => l.host === host && l.shown === shown)) links.push({ shown: shown || null, host });
+  const risky = []; // links worth a warning page when clicked: { href, host, findings }
+  const checkLink = (href, inner = '') => {
+    const own = [];
+    const flag = (...a) => { const f = outerFlag(...a); if (f) own.push(f); };
+    const resolved = resolveLink(href.replace(/&amp;/g, '&'));
+    if (!resolved || !/^https?:$/.test(resolved.url.protocol)) return;
+    const { url, via } = resolved;
+    const host = url.hostname.toLowerCase();
+    if (IP_HOST.test(host)) flag('high', 'link_ip', host);
+    const linkFake = imitation(host);
+    if (linkFake) flag('high', 'link_brand_lookalike', unicodeHost(host), linkFake.real);
+    else if (mixedScripts(host)) flag('warn', 'link_lookalike', unicodeHost(host));
+    const shown = DOMAIN_IN_TEXT.exec(inner.replace(/<[^>]+>/g, ' '))?.[1];
+    if (shown && base(shown) !== base(host)) flag('high', 'link_mismatch', shown, host);
+    if (isListed(SHORTENERS, host)) flag('info', 'link_shortener', host);
+    const free = freeHost(url);
+    if (free) {
+      const risky = ALWAYS_RISKY.test(host) || credContext || CRED_WORDS.some(w => ` ${skeleton(inner + ' ' + url.pathname)} `.includes(` ${w} `));
+      flag(risky ? 'warn' : 'info', 'link_free_host', free);
     }
+    if (links.length < 30 && !links.some(l => l.host === host && l.shown === shown)) links.push({ shown: shown || null, host, via });
+    if (own.length) risky.push({ href, host, findings: own });
+  };
+  // ponytail: regex over HTML, not a DOM parser — good enough for <a href>, misses links built by CSS/JS tricks.
+  for (const p of out.parts) {
+    if (p.html) for (const [, href, inner] of p.text.matchAll(/<a\b[^>]*?href\s*=\s*["']?([^"'\s>]+)[^>]*>([\s\S]*?)<\/a>/gi)) checkLink(href, inner);
+    else for (const [href] of p.text.matchAll(/https?:\/\/[^\s<>"')\]]+/gi)) checkLink(href);
   }
 
-  for (const name of out.attachments) {
+  // ---- Content ----
+  const hits = list => list.filter(p => CJK.test(p) ? about.includes(p) : about.includes(` ${p} `));
+  const urgency = hits(PHRASES.urgency), secrecy = hits(PHRASES.secrecy);
+  if (urgency.length) flag(soft, 'urgency');
+  if (hits(PHRASES.threat).length) flag(soft, 'threat');
+  if (hits(PHRASES.credentials).length) flag(soft, 'credentials');
+  if (secrecy.length) flag(soft, 'secrecy');
+  // Bank details change: the heart of invoice / CEO fraud. Stays an alert even for known senders: it usually
+  // comes from a real but hacked mailbox. With a valid IBAN in the email it's a strong alert.
+  const ibans = findIbans(text);
+  if (hits(PHRASES.paymentChange).length) flag(ibans.length ? 'high' : 'warn', 'payment_change');
+  // Gift cards: an ad says "buy a gift card"; a scam asks for the codes, or pushes secrecy and urgency.
+  if (hits(PHRASES.giftCard).length && (hits(PHRASES.giftAsk).length || (secrecy.length && urgency.length))) {
+    flag(known ? 'warn' : 'high', 'gift_card_scam');
+  }
+  // Crypto: an address alone is a note; with the sextortion script it's the classic blackmail email.
+  const wallets = findWallets(text);
+  const sextortion = hits(PHRASES.sextortion).length;
+  if (wallets.length && sextortion >= 2) flag('high', 'sextortion');
+  else if (sextortion >= 4) flag('warn', 'sextortion');
+  else if (wallets.length) flag('info', 'crypto_address');
+  // Invisible text: zero-width characters splitting words ("Pay\u200bPal") and big hidden blocks meant for filters.
+  // Newsletters hide a short preview line ("preheader"): only large hidden blocks count.
+  const zw = text.match(ZERO_WIDTH_IN_WORD) || [];
+  if (zw.length) {
+    const joined = ` ${skeleton(text.replace(ZERO_WIDTH_ALL, ''))} `;
+    const broken = BRANDS.find(b => BRAND_NAMES.get(b).some(n => n.length >= 4 && joined.includes(` ${n} `) && !about.includes(` ${n} `)));
+    if (broken) flag('high', 'zero_width', broken.brand);
+    else if (zw.length >= 3) flag('warn', 'zero_width_text');
+  }
+  let hidden = 0;
+  for (const p of out.parts.filter(p => p.html)) {
+    for (const m of p.text.matchAll(HIDDEN_BLOCK)) hidden += m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
+  }
+  if (hidden >= (rules.hiddenTextMin ?? 200)) flag('warn', 'hidden_text');
+  // Fake reply: "RE:" with none of the headers a real reply carries.
+  const subject = decodeWords(h.subject?.[0] || '');
+  if (!ownSent && /^\s*(re|tr|fw|fwd|aw|wg|rv|sv|vs|odp|antw|r)\s*:/i.test(subject) && !h['in-reply-to'] && !h.references && !h['thread-index']) {
+    flag(soft, 'fake_reply');
+  }
+  // An email that is just a picture: nothing for filters (or the user) to read.
+  if (out.parts.some(p => p.html && /<img\b/i.test(p.text)) && text.replace(/\s+/g, ' ').trim().length < (rules.imageOnlyMax ?? 30)) {
+    flag(soft, 'image_only');
+  }
+  // Callback phishing: fake renewal / charge + a phone number to call, and (almost) no links.
+  const phone = [...text.matchAll(/(?:\+|\b)\d[\d\s().-]{7,}\d\b/g)].map(m => m[0].trim()).find(p => { const d = p.replace(/\D/g, '').length; return d >= 9 && d <= 15; });
+  if (phone && hits(PHRASES.subscription).length >= 2 && links.length <= 1) {
+    flag(known ? 'warn' : 'high', 'callback_scam', phone);
+  }
+  for (const k of context.keywords || []) {
+    const kk = skeleton(k);
+    if (kk && (CJK.test(kk) ? about.includes(kk) : about.includes(` ${kk} `))) flag('warn', 'custom_keyword', k);
+  }
+
+  for (const f of out.files) {
+    const name = f.name.replace(BIDI_ALL, '');
+    // "facture\u202Efdp.exe" displays as "factureexe.pdf": the bidi override flips the end of the name.
+    if (BIDI.test(f.name)) { flag('high', 'attachment_rtlo', name); continue; }
+    if (DOUBLE_EXT.test(name) && DANGEROUS_EXT.test(name)) { flag('high', 'attachment_double', name); continue; }
+    // Real type from the first bytes vs the extension it pretends to have. Office files are zips: only flag
+    // archives for extensions that never are.
+    const kind = magicKind(f.head);
+    if (DOC_EXT.test(name)) {
+      if (kind === 'program') { flag('high', 'attachment_fake_program', name); continue; }
+      if (kind === 'html' && !/\.(txt|csv)$/i.test(name)) { flag('high', 'attachment_fake_html', name); continue; }
+      if (kind === 'archive' && !/\.(docx|xlsx|pptx|odt|ods|odp)$/i.test(name)) { flag('warn', 'attachment_fake_archive', name); continue; }
+    }
     if (DANGEROUS_EXT.test(name)) flag('high', 'attachment', name);
   }
 
-  const score = findings.reduce((s, f) => s + ({ high: 3, warn: 1 }[f.level] || 0), 0);
-  const verdict = score >= 3 ? 'danger' : score >= 1 ? 'suspect' : 'ok';
+  // A verified sender the user trusts: everything becomes a note, except what stays dangerous even from a real
+  // (possibly hacked) account.
+  if (trustedConfirmed) for (const f of findings) if ((f.level === 'warn' || f.level === 'high') && !KEEP_FOR_TRUSTED.has(f.code)) f.level = 'info';
+  const { score, verdict } = scoreOf(findings);
+  // Only links that ended up as an alert (after the user's levels and trust) get the warning page.
+  const riskyLinks = risky.map(r => ({ href: r.href, host: r.host, findings: r.findings.filter(f => f.level === 'warn' || f.level === 'high') }))
+    .filter(r => r.findings.length).slice(0, 50);
   // Raw facts behind the verdict, shown in expert mode.
   const details = {
     authServer: authRaw.split(';')[0].trim() || null, ...res, dkimDomain, spfDomain, arc, forwarder, bimi,
     hops: hops.length, origin, date, messageId: msgId || null, mailer: mailer || null,
+    brand: claim ? `${claim.brand.brand} (${from.domain && isOfficial(claim.brand, from.domain) ? 'official' : 'not official'})` : null,
     from: from.email || null, returnPath: rp.email || null, replyTo: rt.email || null,
-    links, attachments: out.attachments,
+    links, attachments: out.attachments, ibans, wallets, firstContact, trusted: trustedConfirmed,
   };
-  return { verdict, score, findings, details, from: from.email, subject: decodeWords(h.subject?.[0] || '') };
+  // excerpt: what the optional local AI reads (never leaves the computer either).
+  const excerpt = `From: ${from.name} <${from.email}>\nSubject: ${subject}\n\n${text.replace(/\s+/g, ' ').slice(0, 2500)}`;
+  return { verdict, score, findings, details, riskyLinks, excerpt, from: from.email, subject };
 }

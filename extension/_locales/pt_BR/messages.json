@@ -184,5 +184,347 @@
   },
   "f_bimi_ok": {
     "message": "O logotipo da marca é verificado"
+  },
+  "f_brand_spoof": {
+    "message": "Diz vir de $1, mas foi enviado de $2, que não pertence a $1"
+  },
+  "f_brand_ok": {
+    "message": "Vem mesmo de $1"
+  },
+  "f_sender_lookalike": {
+    "message": "O endereço do remetente usa $1, que imita $2"
+  },
+  "f_link_brand_lookalike": {
+    "message": "Um link leva a $1, que imita $2"
+  },
+  "f_link_shortener": {
+    "message": "Um link esconde o destino atrás de um encurtador de links ($1)"
+  },
+  "f_link_free_host": {
+    "message": "Um link leva a $1, uma hospedagem gratuita muito usada para páginas de login falsas"
+  },
+  "f_attachment_double": {
+    "message": "O anexo $1 esconde um programa atrás de uma falsa extensão de documento"
+  },
+  "f_attachment_rtlo": {
+    "message": "O nome do anexo usa um caractere oculto para disfarçar o tipo real: na verdade é $1"
+  },
+  "f_attachment_fake_program": {
+    "message": "O anexo $1 parece um documento, mas na verdade é um programa"
+  },
+  "f_attachment_fake_html": {
+    "message": "O anexo $1 parece um documento, mas na verdade é uma página web, muitas vezes um formulário de login falso"
+  },
+  "f_attachment_fake_archive": {
+    "message": "O anexo $1 parece um documento, mas na verdade é um arquivo compactado"
+  },
+  "f_first_contact": {
+    "message": "É o primeiro e-mail que você recebe deste remetente"
+  },
+  "f_trusted_sender": {
+    "message": "Este remetente está na sua lista de confiança"
+  },
+  "f_blocked_sender": {
+    "message": "$1 está na sua lista de bloqueio"
+  },
+  "f_vip_spoof": {
+    "message": "Usa o nome de $1, mas vem de $2, que não é o endereço dessa pessoa"
+  },
+  "f_colleague_spoof": {
+    "message": "Usa o nome de $1, um colega que normalmente escreve de $2"
+  },
+  "f_urgency": {
+    "message": "Pressiona você a agir rápido"
+  },
+  "f_threat": {
+    "message": "Ameaça você (encerramento de conta, ação judicial…)"
+  },
+  "f_credentials": {
+    "message": "Pede que você faça login ou confirme dados pessoais ou de pagamento"
+  },
+  "f_secrecy": {
+    "message": "Pede discrição ou tenta impedir que você confirme com outras pessoas"
+  },
+  "f_payment_change": {
+    "message": "Anuncia novos dados bancários: sempre confirme por telefone antes de pagar"
+  },
+  "f_gift_card_scam": {
+    "message": "Pede que você compre cartões-presente e envie os códigos, um golpe clássico"
+  },
+  "f_sextortion": {
+    "message": "É uma chantagem pedindo criptomoedas: não pague, não responda"
+  },
+  "f_crypto_address": {
+    "message": "Contém um endereço de criptomoeda"
+  },
+  "f_zero_width": {
+    "message": "O nome $1 está cortado por caracteres invisíveis para enganar filtros"
+  },
+  "f_zero_width_text": {
+    "message": "O texto contém caracteres invisíveis para enganar filtros"
+  },
+  "f_hidden_text": {
+    "message": "Contém um grande bloco de texto oculto para enganar filtros"
+  },
+  "f_fake_reply": {
+    "message": "Parece uma resposta a um dos seus e-mails, mas não é"
+  },
+  "f_image_only": {
+    "message": "O e-mail inteiro é uma imagem, um truque para esconder o texto dos filtros"
+  },
+  "f_callback_scam": {
+    "message": "Pede que você ligue para $1 sobre uma cobrança ou assinatura: golpistas roubam assim por telefone"
+  },
+  "f_custom_keyword": {
+    "message": "Contém uma das suas palavras de alerta: $1"
+  },
+  "f_ai_intent": {
+    "message": "A IA local acha que este e-mail é $1"
+  },
+  "intent_credential_theft": {
+    "message": "uma tentativa de roubar suas senhas"
+  },
+  "intent_payment_fraud": {
+    "message": "uma tentativa de fazer você pagar"
+  },
+  "intent_extortion": {
+    "message": "uma chantagem"
+  },
+  "intent_malware": {
+    "message": "uma tentativa de instalar malware"
+  },
+  "intent_other_scam": {
+    "message": "um golpe"
+  },
+  "opt_general": {
+    "message": "Geral"
+  },
+  "opt_detections": {
+    "message": "Detecções"
+  },
+  "opt_lists": {
+    "message": "Listas"
+  },
+  "opt_senders": {
+    "message": "Remetentes conhecidos"
+  },
+  "opt_ai": {
+    "message": "IA local"
+  },
+  "opt_backup": {
+    "message": "Backup"
+  },
+  "opt_detections_hint": {
+    "message": "Escolha como o Peeky reage a cada verificação. “Padrão” mantém o nível recomendado."
+  },
+  "lvl_default": {
+    "message": "Padrão"
+  },
+  "lvl_on": {
+    "message": "Ativado"
+  },
+  "lvl_off": {
+    "message": "Desativado"
+  },
+  "lvl_info": {
+    "message": "Nota"
+  },
+  "lvl_warn": {
+    "message": "Alerta"
+  },
+  "lvl_high": {
+    "message": "Alerta forte"
+  },
+  "grp_identity": {
+    "message": "Identidade do remetente"
+  },
+  "grp_headers": {
+    "message": "Cabeçalhos e trajeto"
+  },
+  "grp_brand": {
+    "message": "Marcas e imitações"
+  },
+  "grp_links": {
+    "message": "Links"
+  },
+  "grp_attachments": {
+    "message": "Anexos"
+  },
+  "grp_content": {
+    "message": "Conteúdo da mensagem"
+  },
+  "grp_context": {
+    "message": "Contexto pessoal"
+  },
+  "grp_ai": {
+    "message": "IA local"
+  },
+  "opt_hiddenTextMin": {
+    "message": "Texto oculto: alerta a partir deste número de caracteres"
+  },
+  "opt_imageOnlyMax": {
+    "message": "E-mail só com imagem: menos que este número de caracteres de texto"
+  },
+  "list_trusted": {
+    "message": "Remetentes de confiança"
+  },
+  "list_trusted_hint": {
+    "message": "Endereços ou domínios em que você confia. Os e-mails verificados deles recebem apenas notas, exceto anexos e links de risco e mudanças de dados bancários."
+  },
+  "list_blocked": {
+    "message": "Remetentes bloqueados"
+  },
+  "list_blocked_hint": {
+    "message": "Endereços ou domínios sempre marcados como perigosos."
+  },
+  "list_vip": {
+    "message": "Pessoas protegidas"
+  },
+  "list_vip_hint": {
+    "message": "Pessoas cujo nome golpistas podem usar, como seu chefe ou contador. Um e-mail com o nome delas vindo de outro endereço é marcado."
+  },
+  "list_org": {
+    "message": "Domínios da sua organização"
+  },
+  "list_org_hint": {
+    "message": "O nome de um colega vindo de fora destes domínios é marcado. O domínio do seu próprio endereço é incluído automaticamente."
+  },
+  "list_keyword": {
+    "message": "Palavras de alerta"
+  },
+  "list_keyword_hint": {
+    "message": "Palavras ou frases que sempre geram um alerta."
+  },
+  "ph_value": {
+    "message": "endereço ou domínio"
+  },
+  "ph_name": {
+    "message": "Nome"
+  },
+  "ph_email": {
+    "message": "Endereço de e-mail"
+  },
+  "ph_domain": {
+    "message": "dominio.com.br"
+  },
+  "ph_keyword": {
+    "message": "palavra ou frase"
+  },
+  "btn_add": {
+    "message": "Adicionar"
+  },
+  "btn_remove": {
+    "message": "Remover"
+  },
+  "btn_trust": {
+    "message": "Confiar"
+  },
+  "btn_block": {
+    "message": "Bloquear"
+  },
+  "btn_forget": {
+    "message": "Esquecer"
+  },
+  "btn_clear_senders": {
+    "message": "Esquecer todos"
+  },
+  "btn_export": {
+    "message": "Exportar"
+  },
+  "btn_import": {
+    "message": "Importar"
+  },
+  "btn_reset": {
+    "message": "Redefinir tudo"
+  },
+  "senders_count": {
+    "message": "$1 remetentes memorizados"
+  },
+  "senders_search": {
+    "message": "Pesquisar…"
+  },
+  "senders_empty": {
+    "message": "Ainda não há remetentes: abra alguns e-mails no Gmail."
+  },
+  "col_sender": {
+    "message": "Remetente"
+  },
+  "col_first": {
+    "message": "Visto pela primeira vez"
+  },
+  "col_count": {
+    "message": "E-mails"
+  },
+  "ai_title": {
+    "message": "Explicações por IA local (experimental)"
+  },
+  "ai_hint": {
+    "message": "Usa a IA integrada ao Chrome (Gemini Nano), no seu computador: nada é enviado. Ela pode adicionar um alerta, mas nunca declara um e-mail seguro. Requer um Chrome recente e um computador potente o bastante; o modelo (cerca de 2 GB) é baixado uma única vez."
+  },
+  "ai_status_unavailable": {
+    "message": "Indisponível neste navegador ou computador."
+  },
+  "ai_status_downloadable": {
+    "message": "Pronto para baixar."
+  },
+  "ai_status_downloading": {
+    "message": "Baixando… $1%"
+  },
+  "ai_status_available": {
+    "message": "Pronto."
+  },
+  "ai_download": {
+    "message": "Baixar o modelo"
+  },
+  "backup_hint": {
+    "message": "Salve suas configurações, listas e remetentes conhecidos em um arquivo, ou restaure-os."
+  },
+  "confirm_reset": {
+    "message": "Excluir todas as configurações, listas e remetentes conhecidos?"
+  },
+  "confirm_clear": {
+    "message": "Esquecer todos os remetentes conhecidos?"
+  },
+  "import_done": {
+    "message": "Importado."
+  },
+  "import_error": {
+    "message": "Este arquivo não é um backup do Peeky."
+  },
+  "opt_cacheHours": {
+    "message": "Lembrar resultados (horas)"
+  },
+  "opt_cacheHours_hint": {
+    "message": "Ao reabrir um e-mail, o veredito aparece na hora. 0 = sempre analisar de novo. Limpo automaticamente quando você muda detecções ou listas."
+  },
+  "btn_clear_cache": {
+    "message": "Limpar resultados guardados"
+  },
+  "cache_cleared": {
+    "message": "Limpo."
+  },
+  "guard_title": {
+    "message": "Cuidado: este link parece perigoso"
+  },
+  "guard_dest": {
+    "message": "Na verdade, ele leva para"
+  },
+  "guard_back": {
+    "message": "Voltar em segurança"
+  },
+  "guard_open": {
+    "message": "Abrir mesmo assim"
+  },
+  "opt_linkGuard": {
+    "message": "Página de aviso antes de links de risco"
+  },
+  "opt_linkGuard_hint": {
+    "message": "Quando você clica num link marcado pelo Peeky, ele primeiro explica o porquê."
+  },
+  "lg_all": {
+    "message": "Alertas e alertas fortes"
+  },
+  "lg_high": {
+    "message": "Só alertas fortes"
   }
 }
