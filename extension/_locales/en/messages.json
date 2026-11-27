@@ -157,5 +157,32 @@
   },
   "setup_anytime": {
     "message": "You can change these settings anytime: click the Peeky icon in your browser's toolbar."
+  },
+  "f_forwarded": {
+    "message": "It was forwarded by $1, which confirmed the original sender"
+  },
+  "f_received_time": {
+    "message": "Its delivery route has impossible timestamps, a sign the route was faked"
+  },
+  "f_slow_transit": {
+    "message": "It took about $1 hours to arrive, which is unusual"
+  },
+  "f_date_future": {
+    "message": "It is dated in the future"
+  },
+  "f_date_missing": {
+    "message": "It has no sending date"
+  },
+  "f_msgid_missing": {
+    "message": "It's missing the identifier that real email software always adds"
+  },
+  "f_bulk_tool": {
+    "message": "It was sent with $1, a tool often used for mass scam campaigns"
+  },
+  "f_web_script": {
+    "message": "It was sent by a script on a website rather than by a regular email service"
+  },
+  "f_bimi_ok": {
+    "message": "The brand's logo is verified"
   }
 }

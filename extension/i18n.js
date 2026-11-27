@@ -43,6 +43,8 @@ function detailRows(d) {
   return [
     ['Auth server', v(d.authServer)], ['SPF', v(d.spf)], ['DKIM', v(d.dkim)], ['DMARC', v(d.dmarc)],
     ['DKIM domain', v(d.dkimDomain)], ['SPF domain', v(d.spfDomain)],
+    ['ARC', d.arc ? `${d.arc}${d.forwarder ? ` (${d.forwarder})` : ''}` : '—'], ['BIMI', v(d.bimi)],
+    ['Hops', String(d.hops)], ['Origin', v(d.origin)], ['Date', v(d.date)], ['Message-ID', v(d.messageId)], ['Mailer', v(d.mailer)],
     ['From', v(d.from)], ['Return-Path', v(d.returnPath)], ['Reply-To', v(d.replyTo)],
     ...d.links.map(l => ['Link', l.shown && l.shown !== l.host ? `${l.shown} → ${l.host}` : l.host]),
     ...d.attachments.map(a => ['Attachment', a]),

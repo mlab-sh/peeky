@@ -157,5 +157,32 @@
   },
   "setup_anytime": {
     "message": "Puedes cambiar estos ajustes en cualquier momento: haz clic en el icono de Peeky en la barra de herramientas del navegador."
+  },
+  "f_forwarded": {
+    "message": "Lo reenvió $1, que confirmó el remitente original"
+  },
+  "f_received_time": {
+    "message": "Su ruta de entrega tiene horas imposibles, señal de que la ruta fue falsificada"
+  },
+  "f_slow_transit": {
+    "message": "Tardó unas $1 horas en llegar, algo inusual"
+  },
+  "f_date_future": {
+    "message": "Está fechado en el futuro"
+  },
+  "f_date_missing": {
+    "message": "No tiene fecha de envío"
+  },
+  "f_msgid_missing": {
+    "message": "Le falta el identificador que los programas de correo reales siempre añaden"
+  },
+  "f_bulk_tool": {
+    "message": "Se envió con $1, una herramienta muy usada en campañas masivas de estafa"
+  },
+  "f_web_script": {
+    "message": "Lo envió un script de un sitio web en lugar de un servicio de correo normal"
+  },
+  "f_bimi_ok": {
+    "message": "El logotipo de la marca está verificado"
   }
 }

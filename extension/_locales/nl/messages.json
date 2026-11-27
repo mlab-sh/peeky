@@ -157,5 +157,32 @@
   },
   "setup_anytime": {
     "message": "Je kunt deze instellingen altijd wijzigen: klik op het Peeky-pictogram in de werkbalk van je browser."
+  },
+  "f_forwarded": {
+    "message": "Doorgestuurd door $1, dat de oorspronkelijke afzender heeft bevestigd"
+  },
+  "f_received_time": {
+    "message": "De bezorgroute bevat onmogelijke tijden: een teken dat de route is vervalst"
+  },
+  "f_slow_transit": {
+    "message": "Het duurde ongeveer $1 uur voordat hij aankwam, wat ongebruikelijk is"
+  },
+  "f_date_future": {
+    "message": "Hij is in de toekomst gedateerd"
+  },
+  "f_date_missing": {
+    "message": "Hij heeft geen verzenddatum"
+  },
+  "f_msgid_missing": {
+    "message": "Hij mist de code die echte e-mailprogramma's altijd toevoegen"
+  },
+  "f_bulk_tool": {
+    "message": "Verstuurd met $1, een tool die vaak wordt gebruikt voor massale oplichting"
+  },
+  "f_web_script": {
+    "message": "Verstuurd door een script op een website in plaats van een gewone e-maildienst"
+  },
+  "f_bimi_ok": {
+    "message": "Het logo van het merk is geverifieerd"
   }
 }

@@ -157,5 +157,32 @@
   },
   "setup_anytime": {
     "message": "Możesz zmienić te ustawienia w każdej chwili: kliknij ikonę Peeky na pasku narzędzi przeglądarki."
+  },
+  "f_forwarded": {
+    "message": "Został przekazany przez $1, który potwierdził pierwotnego nadawcę"
+  },
+  "f_received_time": {
+    "message": "Trasa doręczenia ma niemożliwe godziny – znak, że została sfałszowana"
+  },
+  "f_slow_transit": {
+    "message": "Dotarcie zajęło mu około $1 godz., co jest nietypowe"
+  },
+  "f_date_future": {
+    "message": "Ma datę z przyszłości"
+  },
+  "f_date_missing": {
+    "message": "Nie ma daty wysłania"
+  },
+  "f_msgid_missing": {
+    "message": "Brakuje mu identyfikatora, który prawdziwe programy pocztowe zawsze dodają"
+  },
+  "f_bulk_tool": {
+    "message": "Wysłano go za pomocą $1, narzędzia często używanego do masowych oszustw"
+  },
+  "f_web_script": {
+    "message": "Wysłał go skrypt na stronie internetowej, a nie zwykła usługa poczty"
+  },
+  "f_bimi_ok": {
+    "message": "Logo marki jest zweryfikowane"
   }
 }

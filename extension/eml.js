@@ -107,9 +107,19 @@ export function analyze(raw, { self = '' } = {}) {
 
   // A message the user sent never went through an incoming mail server, so it carries no Authentication-Results.
   // A forged "from yourself" email does arrive from outside, gets that header, and is judged normally below.
+  // ARC: forwarders and mailing lists break SPF/DKIM but seal a record of the original checks. We only trust that
+  // record when the receiving server itself verified the seals (Gmail writes arc=pass in its Authentication-Results).
+  const arc = /\barc=(\w+)/.exec(auth)?.[1] || null;
+  const byI = name => (h[name] || []).map(v => ({ i: +(/\bi=(\d+)/.exec(v)?.[1] || 0), v: v.toLowerCase() })).sort((x, y) => x.i - y.i);
+  const arcOrig = byI('arc-authentication-results')[0]?.v || '';
+  const forwarder = /\bd=([\w.-]+)/.exec(byI('arc-seal')[0]?.v || '')?.[1] || null;
+  const forwarded = arc === 'pass' && (/\bdmarc=pass/.test(arcOrig) || (/\bspf=pass/.test(arcOrig) && /\bdkim=pass/.test(arcOrig)));
+
   const ownSent = !authRaw && self && from.email === self.toLowerCase();
   if (ownSent) flag('info', 'own_message');
-  else {
+  else if (forwarded && [res.spf, res.dkim, res.dmarc].some(r => r !== 'pass')) {
+    flag('ok', 'auth_ok'); flag('info', 'forwarded', forwarder || '?');
+  } else {
     for (const k of ['spf', 'dkim', 'dmarc']) if (res[k] && res[k] !== 'pass') flag('high', `${k}_fail`);
     if (!res.spf || !res.dkim) flag('warn', 'auth_unknown');
     else if (!res.dmarc) {
@@ -117,6 +127,37 @@ export function analyze(raw, { self = '' } = {}) {
       if (aligned) { flag('ok', 'auth_ok'); flag('info', 'dmarc_missing'); } else flag('warn', 'auth_unknown');
     } else if (res.spf === 'pass' && res.dkim === 'pass' && res.dmarc === 'pass') flag('ok', 'auth_ok');
   }
+  // BIMI: the receiver checked the brand's registered logo. Only trusted from the receiver's own header.
+  const bimi = /\bbimi=(\w+)/.exec(auth)?.[1] || null;
+  if (bimi === 'pass') flag('ok', 'bimi_ok');
+
+  // Delivery route. Received headers are newest first; each server stamps the time after the last ";".
+  // The lowest hops can be written by the sender, so contradictions there are themselves a sign of forgery.
+  const HOUR = 3600e3;
+  const stamp = v => Date.parse(v.replace(/\([^)]*\)/g, ' ').trim());
+  const hops = (h.received || []).map(v => ({ raw: v, t: stamp(v.slice(v.lastIndexOf(';') + 1)) }));
+  const times = hops.map(x => x.t).filter(t => !Number.isNaN(t));
+  if (times.some((t, i) => i > 0 && t - times[i - 1] > HOUR)) flag('warn', 'received_time');
+  const transit = times.length > 1 ? (times[0] - times.at(-1)) / HOUR : 0;
+  if (transit > 24) flag('info', 'slow_transit', String(Math.round(transit)));
+  const originRaw = hops.at(-1)?.raw || '';
+  const origin = [/^from\s+(\S+)/i.exec(originRaw)?.[1], /\[?((?:\d{1,3}\.){3}\d{1,3}|[0-9a-f]*:[0-9a-f:]+)\]?/i.exec(/\(([^)]*)\)/.exec(originRaw)?.[1] || '')?.[1]]
+    .filter(Boolean).join(' ') || null;
+
+  // Date and Message-ID: real mail software always sets both.
+  const date = h.date?.[0] || null;
+  if (!date) flag('warn', 'date_missing');
+  else if (times.length && stamp(date) - times[0] > HOUR / 4) flag('warn', 'date_future');
+  const msgId = h['message-id']?.[0] || '';
+  const msgIdDomain = /@([\w.-]+)>?\s*$/.exec(msgId)?.[1]?.toLowerCase() || null;
+  // Gmail invents a "...@mx.google.com" ID when the sender didn't provide one.
+  if (!ownSent && (!msgIdDomain || msgIdDomain.endsWith('mx.google.com'))) flag('warn', 'msgid_missing');
+
+  // Sending software.
+  const mailer = (h['x-mailer']?.[0] || h['user-agent']?.[0] || '').slice(0, 80);
+  const BULK = /leaf\s*php\s*mailer|atomic\s*mail|sendblaster|mass\s*mail|gammadyne|bulk\s*mail|ultimate\s*mailer|turbo-?mailer|mailking|super\s*mailer/i;
+  if (BULK.test(mailer)) flag('warn', 'bulk_tool', mailer);
+  else if (/phpmailer/i.test(mailer) || h['x-php-originating-script'] || h['x-php-script']) flag('info', 'web_script');
 
   const nameEmail = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(from.name)?.[0]?.toLowerCase();
   if (nameEmail && nameEmail !== from.email) flag('high', 'display_spoof', nameEmail, from.email);
@@ -155,7 +196,8 @@ export function analyze(raw, { self = '' } = {}) {
   const verdict = score >= 3 ? 'danger' : score >= 1 ? 'suspect' : 'ok';
   // Raw facts behind the verdict, shown in expert mode.
   const details = {
-    authServer: authRaw.split(';')[0].trim() || null, ...res, dkimDomain, spfDomain,
+    authServer: authRaw.split(';')[0].trim() || null, ...res, dkimDomain, spfDomain, arc, forwarder, bimi,
+    hops: hops.length, origin, date, messageId: msgId || null, mailer: mailer || null,
     from: from.email || null, returnPath: rp.email || null, replyTo: rt.email || null,
     links, attachments: out.attachments,
   };

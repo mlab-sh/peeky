@@ -157,5 +157,32 @@
   },
   "setup_anytime": {
     "message": "你可以随时更改这些设置：点击浏览器工具栏中的 Peeky 图标。"
+  },
+  "f_forwarded": {
+    "message": "它由 $1 转发，该转发方确认了原始发件人"
+  },
+  "f_received_time": {
+    "message": "它的投递路径时间不可能成立，说明路径可能被伪造"
+  },
+  "f_slow_transit": {
+    "message": "它花了大约 $1 小时才送达，这不寻常"
+  },
+  "f_date_future": {
+    "message": "它的日期在未来"
+  },
+  "f_date_missing": {
+    "message": "它没有发送日期"
+  },
+  "f_msgid_missing": {
+    "message": "它缺少正规邮件软件总会添加的标识符"
+  },
+  "f_bulk_tool": {
+    "message": "它是用 $1 发送的，这类工具常用于大规模诈骗"
+  },
+  "f_web_script": {
+    "message": "它是由网站上的脚本发送的，而不是正常的邮件服务"
+  },
+  "f_bimi_ok": {
+    "message": "该品牌的标志已通过验证"
   }
 }

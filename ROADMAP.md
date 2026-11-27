@@ -14,12 +14,13 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 
 ## 2. Authentification et en-têtes
 - ✅ SPF / DKIM / DMARC (en-tête du serveur de réception) + alignement avec le domaine affiché
-- P0 Chaîne ARC (mails transférés / listes de diffusion qui cassent DKIM)
-- P1 BIMI / VMC : logo de marque vérifié = signal positif
-- P0 Chaîne `Received` : nombre de sauts, IP privées/suspectes, horodatages incohérents, saut d'origine
-- P1 `Message-ID` dont le domaine ne correspond pas à l'expéditeur, `Date` dans le futur ou très ancienne, en-têtes obligatoires absents
+- ✅ Chaîne ARC (mails transférés / listes de diffusion qui cassent DKIM), via le `arc=pass` du serveur de réception
+- ✅ BIMI : logo de marque vérifié = signal positif (si le serveur de réception l'indique)
+- ✅ Chaîne `Received` : horodatages impossibles, transit > 24 h ; nombre de sauts et serveur d'origine en mode expert
+- P1 IP d'origine privée / suspecte, pays d'origine (🌐 ou base GeoIP locale)
+- ✅ `Date` absente ou dans le futur, `Message-ID` absent (ou inventé par Gmail) ; domaine du `Message-ID` en mode expert
 - P1 `Sender` / `X-Original-From` différent de `From`, enveloppe ≠ en-tête
-- P1 Logiciels d'envoi suspects (`X-Mailer` : PHPMailer, scripts d'envoi de masse)
+- ✅ Logiciels d'envoi : outils d'envoi de masse (alerte), PHPMailer / scripts PHP (note)
 - P2 Anomalies MIME : frontières malformées, encodages abusifs dans l'objet, parties dupliquées (techniques d'évasion)
 
 ## 3. Identité de l'expéditeur
