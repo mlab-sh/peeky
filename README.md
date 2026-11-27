@@ -28,3 +28,6 @@ Browser extension (Chrome + Firefox, Manifest V3). When you open an email in Gma
 ```
 npm test
 ```
+
+## License
+Mozilla Public License 2.0, see [LICENSE](LICENSE).

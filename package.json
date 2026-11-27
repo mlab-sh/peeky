@@ -2,5 +2,8 @@
   "name": "peeky",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node test.js" }
+  "scripts": {
+    "test": "node test.js"
+  },
+  "license": "MPL-2.0"
 }

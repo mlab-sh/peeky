@@ -3,3 +3,15 @@
 
 # Brand registry generator runs on our infra; only its output (extension/brands.js) is versioned.
 scripts/build-brands.mjs
+
+# Never publish local tooling, secrets or build output (this repo is public).
+.claude/
+CLAUDE.md
+*.local.json
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+dist/
+.DS_Store
