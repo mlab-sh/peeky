@@ -1,34 +1,87 @@
-/* Peeky brand tokens for extension pages. Light (white + light blue) by default, dark via <html data-theme="dark">.
-   The Gmail card (report.js) carries the same values inside its shadow DOM. */
+/* Peeky extension pages: same design language as peekymail.com, notion.com in spirit. Black ink, warm grays,
+   pastel tiles, almost no shadows. Peeky blue is the only accent. Dark theme via <html data-theme="dark">.
+   The Gmail card and link warning (report.js) carry the same values inside their shadow DOM. */
 :root {
-  --bg: #FFFFFF; --surface: #F8FAFC; --soft: #EFF6FF; --line: #E2E8F0; --text: #0F172A; --muted: #64748B;
-  --accent: #2563EB; --accent-soft: #DBEAFE; --on-accent: #FFFFFF;
+  --bg: #FFFFFF; --gray: #F6F5F4; --gray-2: #EFEEEC; --side: #FBFBFA; --line: rgb(0 0 0 / .09); --line-2: rgb(0 0 0 / .16);
+  --ink: #191918; --body: #37352F; --muted: #6F6E69; --faint: #A5A29A;
+  --accent: #2563EB; --accent-2: #1D4ED8; --accent-soft: #DBEAFE; --on-accent: #FFFFFF;
+  --t-blue: #E7F0FD; --t-yellow: #FBF3DB; --t-red: #FDEBEC; --t-green: #EDF3EC; --t-purple: #F4F0FA; --t-orange: #FBECDD;
+  --c-blue: #1E40AF; --c-yellow: #7A5A12; --c-red: #9F2F2D; --c-green: #2B593F; --c-purple: #5B3A8C; --c-orange: #9A4A12;
   --safe: #16A34A; --caution: #D97706; --danger: #DC2626;
+  --pop: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(0 0 0 / .18);
   --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --shadow: 0 1px 2px rgb(15 23 42 / .04), 0 4px 16px rgb(15 23 42 / .06);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #09090B; --surface: #18181B; --soft: #172554; --line: #27272A; --text: #FAFAFA; --muted: #A1A1AA;
-  --accent: #60A5FA; --accent-soft: #1E3A8A; --on-accent: #09090B;
+  --bg: #191919; --gray: #252525; --gray-2: #2F2F2F; --side: #202020; --line: rgb(255 255 255 / .09); --line-2: rgb(255 255 255 / .16);
+  --ink: #F1F1EF; --body: #D3D3D1; --muted: #9B9B98; --faint: #6F6E69;
+  --accent: #4C8DF6; --accent-2: #6AA1F8; --accent-soft: #1E3A5F; --on-accent: #FFFFFF;
+  --t-blue: #1F2B3D; --t-yellow: #372E1A; --t-red: #3B2222; --t-green: #1F3326; --t-purple: #2C2440; --t-orange: #3A2A1C;
+  --c-blue: #8DB5F8; --c-yellow: #E3C46F; --c-red: #F19A97; --c-green: #85C99B; --c-purple: #C2A5F0; --c-orange: #EFAE7A;
   --safe: #4ADE80; --caution: #FBBF24; --danger: #F87171;
-  --shadow: none;
+  --pop: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(0 0 0 / .6);
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 14px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
-main { max-width: 880px; margin: 0 auto; padding: 48px 24px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
-.brand img { width: 28px; height: 28px; }
-.tag { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
-h1 { font-size: 22px; letter-spacing: -.015em; margin: 6px 0 4px; }
-.muted { color: var(--muted); }
-.card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
-button, .btn { font: 500 14px var(--sans); height: 36px; border-radius: 8px; padding: 0 16px; cursor: pointer; border: 1px solid var(--line);
-  background: var(--bg); color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-button:hover, .btn:hover { background: var(--surface); }
-button.primary, .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-button.primary:hover, .btn.primary:hover { filter: brightness(1.08); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-[hidden] { display: none !important; } /* button styles above would otherwise override the hidden attribute */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--body); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { color: var(--ink); margin: 0; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+p { margin: 0; }
+main { max-width: 900px; margin: 0 auto; padding: 48px 24px 96px; }
+.muted, .hint { color: var(--muted); }
+.hint { font-size: 13.5px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+::selection { background: rgb(37 99 235 / .18); }
+[hidden] { display: none !important; } /* button styles below would otherwise override the hidden attribute */
+
+/* Brand */
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 17px; letter-spacing: -.02em; color: var(--ink); }
+.brand img { width: 26px; height: 26px; border-radius: 7px; }
+/* Notion page header: big icon, big title */
+.page-icon { width: 64px; height: 64px; border-radius: 14px; display: block; margin-bottom: 14px; }
+.page-title { font-size: 38px; letter-spacing: -.035em; }
+.tag { font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 0; }
+
+/* Buttons: flat, rounded, no shadow. Buttons that take you somewhere get the ↗ arrow (.go). */
+button, .btn { font: 600 14px/1 var(--sans); height: 36px; padding: 0 14px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; transition: background .12s;
+  background: var(--gray); color: var(--ink); }
+button:hover, .btn:hover { background: var(--gray-2); }
+button.primary, .btn.primary { background: var(--accent); color: var(--on-accent); }
+button.primary:hover, .btn.primary:hover { background: var(--accent-2); }
+button.ink, .btn.ink { background: var(--ink); color: var(--bg); }
+button.small { height: 30px; padding: 0 10px; font-size: 13px; }
+button.quiet { background: none; color: var(--muted); font-weight: 500; }
+button.quiet:hover { background: var(--gray); color: var(--ink); }
+.danger-btn { color: var(--danger); }
+.go::after { content: ""; width: 13px; height: 13px; flex: none; background: currentColor; transition: transform .18s ease;
+  -webkit-mask: url(icons/arrow-up-right.svg) center / contain no-repeat; mask: url(icons/arrow-up-right.svg) center / contain no-repeat; }
+.go:hover::after, .go:focus-visible::after { transform: translate(2px, -2px); }
+
+/* Surfaces */
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; }
+.tile { background: var(--gray); border-radius: 14px; }
+.callout { display: flex; gap: 12px; align-items: flex-start; background: var(--gray); border-radius: 8px; padding: 14px 16px; color: var(--ink); font-size: 14px; }
+.callout--blue { background: var(--t-blue); }
+.callout__icon { font-size: 18px; line-height: 1.3; flex: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.chip--ok { background: var(--t-green); color: var(--c-green); }
+.chip--ok::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* Form controls */
+select, input[type=text], input[type=email], input[type=number], input[type=search] { font: 500 14px var(--sans); height: 34px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+select { background: var(--gray); border-color: transparent; cursor: pointer; }
+select:hover { background: var(--gray-2); }
+input::placeholder { color: var(--faint); }
+label.switchrow { display: flex; gap: 16px; align-items: center; justify-content: space-between; cursor: pointer; }
+label.switchrow input { position: absolute; opacity: 0; }
+.switch { width: 36px; height: 20px; border-radius: 999px; background: var(--gray-2); box-shadow: inset 0 0 0 1px var(--line); position: relative; flex: none; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .15s; }
+input:checked + .switch { background: var(--accent); box-shadow: none; }
+input:checked + .switch::after { transform: translateX(16px); }
+input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

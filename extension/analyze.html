@@ -5,14 +5,25 @@
   <title>Peeky</title>
   <link rel="stylesheet" href="brand.css">
   <style>
-    #drop { display: block; border: 1px dashed var(--line); border-radius: 16px; padding: 40px; text-align: center; margin-top: 28px; cursor: pointer; }
-    #drop.over { border-color: var(--accent); background: var(--soft); }
+    main { max-width: 760px; }
+    header.top { margin-bottom: 48px; }
+    #drop { display: grid; justify-items: center; gap: 16px; background: var(--gray); border: 1.5px dashed var(--line-2); border-radius: 16px;
+      padding: 48px 24px; text-align: center; margin-top: 24px; cursor: pointer; transition: background .12s; }
+    #drop:hover { background: var(--gray-2); }
+    #drop.over { background: var(--t-blue); border-color: var(--accent); }
+    #hint { max-width: 44ch; color: var(--body); }
+    #file { font: 500 14px var(--sans); color: var(--muted); }
+    #file::file-selector-button { font: 600 14px var(--sans); height: 36px; padding: 0 14px; margin-right: 10px; border: 0; border-radius: 8px;
+      background: var(--ink); color: var(--bg); cursor: pointer; }
+    #out { margin-top: 24px; }
   </style>
 </head>
 <body>
   <main>
-    <div class="brand"><img src="icons/128.png" alt="">Peeky</div>
-    <label id="drop"><p id="hint" class="muted"></p><input type="file" id="file" accept=".eml,message/rfc822"></label>
+    <img class="page-icon" src="icons/128.png" alt="">
+    <h1 class="page-title" data-t="menu_scan"></h1>
+    <p class="muted" data-t="menu_scan_hint" style="margin-top:6px;font-size:17px;font-weight:500"></p>
+    <label id="drop"><span style="font-size:28px">📨</span><p id="hint"></p><input type="file" id="file" accept=".eml,message/rfc822"></label>
     <div id="out"></div>
   </main>
   <script src="report.js"></script>

@@ -6,16 +6,17 @@ globalThis.peekyReport = function (view) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'closed' });
   root.append(Object.assign(document.createElement('style'), { textContent: `
-    .card { --bg: #fff; --text: #0F172A; --muted: #64748B; --line: #E2E8F0; --accent: #2563EB;
+    /* Same design language as peekymail.com (notion.com in spirit): ink text, warm grays, tinted verdict, no shadow. */
+    .card { --bg: #fff; --text: #191918; --body: #37352F; --muted: #6F6E69; --line: rgb(0 0 0 / .09); --accent: #2563EB;
             --safe: #16A34A; --safe-bg: #F0FDF4; --safe-line: #86EFAC;
             --caution: #D97706; --caution-bg: #FFFBEB; --caution-line: #FCD34D;
-            --danger: #DC2626; --danger-bg: #FEF2F2; --danger-line: #FCA5A5; --blue-bg: #EFF6FF; --blue-line: #BFDBFE;
-            font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text);
-            background: var(--tint, var(--bg)); border: 1px solid var(--edge, var(--line)); border-radius: 12px;
-            padding: 14px 18px; margin: 12px 16px 16px; box-shadow: 0 1px 3px rgb(15 23 42 / .06); }
-    .card.dark { --bg: #18181B; --text: #FAFAFA; --muted: #A1A1AA; --line: #27272A; --accent: #60A5FA;
-            --safe: #4ADE80; --safe-bg: #052E16; --safe-line: #14532D; --caution: #FBBF24; --caution-bg: #2B1D05; --caution-line: #713F12;
-            --danger: #F87171; --danger-bg: #2A0B0B; --danger-line: #7F1D1D; --blue-bg: #0B1630; --blue-line: #1E3A8A; }
+            --danger: #DC2626; --danger-bg: #FEF2F2; --danger-line: #FCA5A5; --blue-bg: #E7F0FD; --blue-line: rgb(37 99 235 / .25);
+            font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: var(--text);
+            -webkit-font-smoothing: antialiased; background: var(--tint, var(--bg)); border: 1px solid var(--edge, var(--line));
+            border-radius: 12px; padding: 14px 18px; margin: 12px 16px 16px; }
+    .card.dark { --bg: #252525; --text: #F1F1EF; --body: #D3D3D1; --muted: #9B9B98; --line: rgb(255 255 255 / .09); --accent: #4C8DF6;
+            --safe: #4ADE80; --safe-bg: #1F3326; --safe-line: #2F5D3D; --caution: #FBBF24; --caution-bg: #372E1A; --caution-line: #6B5420;
+            --danger: #F87171; --danger-bg: #3B2222; --danger-line: #6E3535; --blue-bg: #1F2B3D; --blue-line: #2E4A75; }
     .card.danger { --c: var(--danger); --tint: var(--danger-bg); --edge: var(--danger-line); }
     .card.suspect { --c: var(--caution); --tint: var(--caution-bg); --edge: var(--caution-line); }
     .card.ok { --c: var(--safe); --tint: var(--safe-bg); --edge: var(--safe-line); }
@@ -31,11 +32,16 @@ globalThis.peekyReport = function (view) {
     .matrix i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); animation: breathe 1.2s ease-in-out infinite; }
     @keyframes breathe { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .matrix i { animation: none; opacity: .7; } }
-    summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 6px; list-style: none; width: fit-content; }
+    /* Notion-style toggle */
+    summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 500; margin-top: 6px; list-style: none; width: fit-content;
+      display: flex; align-items: center; gap: 7px; border-radius: 4px; padding: 1px 4px 1px 0; }
+    summary:hover { color: var(--text); }
     summary::-webkit-details-marker { display: none; }
-    summary::before { content: "▸ "; } details[open] summary::before { content: "▾ "; }
+    summary::before { content: ""; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform .15s; }
+    details[open] > summary::before { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: reduce) { summary::before { transition: none; } }
     ul { list-style: none; margin: 8px 0 2px; padding: 0; display: grid; gap: 6px; }
-    li { display: flex; gap: 10px; align-items: baseline; }
+    li { display: flex; gap: 10px; align-items: baseline; color: var(--body); }
     li .led { width: 6px; height: 6px; transform: translateY(-2px); box-shadow: none; }
     li.high { --c: var(--danger); } li.warn { --c: var(--caution); } li.ok { --c: var(--safe); } li.info { --c: var(--muted); }
     .ul-sep { border-top: 1px solid var(--edge, var(--line)); margin: 10px 0 0; padding-top: 8px; }
@@ -86,25 +92,32 @@ globalThis.peekyGuard = function (view, risk, href) {
   const root = host.attachShadow({ mode: 'closed' });
   root.append(Object.assign(document.createElement('style'), { textContent: `
     .backdrop { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 24px;
-      background: rgb(15 23 42 / .45); font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .box { --bg: #fff; --text: #0F172A; --muted: #64748B; --line: #E2E8F0; --accent: #2563EB; --c: #DC2626; --tint: #FEF2F2;
-      width: min(520px, 100%); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
-      box-shadow: 0 20px 50px rgb(15 23 42 / .25); padding: 22px 24px; }
-    .box.dark { --bg: #18181B; --text: #FAFAFA; --muted: #A1A1AA; --line: #27272A; --accent: #60A5FA; --c: #F87171; --tint: #2A0B0B; }
-    .box.warn { --c: #D97706; --tint: #FFFBEB; } .box.dark.warn { --c: #FBBF24; --tint: #2B1D05; }
+      background: rgb(25 25 24 / .35); font: 14px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+      -webkit-font-smoothing: antialiased; }
+    .box { --bg: #fff; --text: #191918; --body: #37352F; --muted: #6F6E69; --gray: #F6F5F4; --gray-2: #EFEEEC; --line: rgb(0 0 0 / .09);
+      --accent: #2563EB; --accent-2: #1D4ED8; --c: #DC2626; --tint: #FDEBEC;
+      width: min(520px, 100%); background: var(--bg); color: var(--body); border-radius: 12px; padding: 24px;
+      box-shadow: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(0 0 0 / .18); }
+    .box.dark { --bg: #252525; --text: #F1F1EF; --body: #D3D3D1; --muted: #9B9B98; --gray: #2F2F2F; --gray-2: #373737; --line: rgb(255 255 255 / .09);
+      --accent: #4C8DF6; --accent-2: #6AA1F8; --c: #F87171; --tint: #3B2222; box-shadow: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(0 0 0 / .6); }
+    .box.warn { --c: #D97706; --tint: #FBF3DB; } .box.dark.warn { --c: #FBBF24; --tint: #372E1A; }
     .top { display: flex; gap: 10px; align-items: center; }
-    .led { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); flex: none; }
+    .led { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); flex: none; }
     .brand { font-weight: 600; color: var(--c); }
-    h2 { font-size: 17px; margin: 14px 0 8px; letter-spacing: -.01em; }
-    ul { margin: 0 0 14px; padding-left: 18px; } li { margin: 4px 0; }
-    .dest { background: var(--tint); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 10px; padding: 10px 12px; margin-bottom: 18px; }
-    .dest small { display: block; color: var(--muted); font-size: 12px; }
-    .dest code { font: 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; word-break: break-all; }
-    .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-    button { font: 500 14px inherit; font-family: inherit; height: 38px; padding: 0 16px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.link { border: 0; background: none; color: var(--muted); text-decoration: underline; }
-    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    h2 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; color: var(--text); margin: 12px 0 10px; }
+    ul { margin: 0 0 16px; padding-left: 18px; } li { margin: 4px 0; }
+    .dest { background: var(--tint); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; }
+    .dest small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .dest code { font: 500 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--c); word-break: break-all; }
+    .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    button { font: 600 14px/1 inherit; font-family: inherit; height: 36px; padding: 0 14px; border-radius: 8px; border: 0; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; background: var(--gray); color: var(--text); transition: background .12s; }
+    button:hover { background: var(--gray-2); }
+    button.primary { background: var(--accent); color: #fff; } button.primary:hover { background: var(--accent-2); }
+    button svg { width: 13px; height: 13px; transition: transform .18s ease; }
+    button:hover svg, button:focus-visible svg { transform: translate(2px, -2px); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { button, button svg { transition: none; } }
   ` }));
   const box = el('div', '', `box ${risk.level === 'high' ? '' : 'warn'} ${view.theme === 'dark' ? 'dark' : ''}`);
   box.setAttribute('role', 'alertdialog');
@@ -119,7 +132,15 @@ globalThis.peekyGuard = function (view, risk, href) {
   const dest = el('div', '', 'dest');
   dest.append(el('small', view.guard.dest), el('code', risk.host));
   const back = el('button', view.guard.back, 'primary');
-  const open = el('button', view.guard.open, 'link');
+  const open = el('button', view.guard.open);
+  // the site's ↗ arrow, drawn inline (no external file to load inside the mailbox)
+  const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  arrow.setAttribute('viewBox', '0 0 24 24');
+  arrow.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  for (const [k, v] of Object.entries({ d: 'M7 17L17 7M8 7h9v9', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) path.setAttribute(k, v);
+  arrow.append(path);
+  open.append(arrow);
   const actions = el('div', '', 'actions');
   actions.append(open, back);
   box.append(top, title, ul, dest, actions);

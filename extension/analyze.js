@@ -5,6 +5,7 @@ const drop = document.getElementById('drop');
 const settings = await getSettings();
 const t = await loadT(settings.lang);
 document.getElementById('hint').textContent = t('dropHint');
+for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
 document.documentElement.lang = settings.lang.replace('_', '-');
 document.documentElement.dataset.theme = settings.theme;
 

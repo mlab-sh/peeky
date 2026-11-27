@@ -4,52 +4,49 @@
   <meta charset="utf-8">
   <link rel="stylesheet" href="brand.css">
   <style>
-    body { width: 320px; min-height: 0; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-    .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--safe); background: color-mix(in srgb, var(--safe) 10%, transparent);
-      border: 1px solid color-mix(in srgb, var(--safe) 30%, transparent); border-radius: 999px; padding: 2px 10px; }
-    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--safe); }
-    nav { padding: 6px; display: grid; }
-    nav button { height: auto; border: 0; border-radius: 8px; padding: 10px; text-align: left; gap: 12px; background: none; width: 100%; }
-    nav button:hover { background: var(--surface); }
-    .ico { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--soft); color: var(--accent); flex: none; }
+    body { width: 330px; min-height: 0; font-size: 14px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 10px; }
+    nav { padding: 2px 6px 6px; display: grid; gap: 1px; }
+    nav button { height: auto; padding: 8px; border-radius: 8px; text-align: left; gap: 12px; background: none; width: 100%; justify-content: flex-start; font-weight: 500; }
+    nav button:hover { background: var(--gray); }
+    /* pastel icon tiles, in the site's order */
+    .ico { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+    nav button:nth-child(1) .ico { background: var(--t-blue); color: var(--c-blue); }
+    nav button:nth-child(2) .ico { background: var(--t-orange); color: var(--c-orange); }
+    nav button:nth-child(3) .ico { background: var(--t-green); color: var(--c-green); }
     .ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .txt { display: grid; flex: 1; } .txt small { color: var(--muted); font-size: 12px; font-weight: 400; }
-    .chev { color: var(--muted); }
-    label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+    .txt { display: grid; flex: 1; line-height: 1.35; color: var(--ink); font-weight: 600; }
+    .txt small { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+    nav button.go::after { color: var(--faint); }
+    label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin: 0 6px; border-top: 1px solid var(--line); cursor: pointer; color: var(--ink); font-weight: 600; }
     label.row input { position: absolute; opacity: 0; }
-    .switch { width: 36px; height: 20px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: background .15s; }
-    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
-    input:checked + .switch { background: var(--accent); }
-    input:checked + .switch::after { transform: translateX(16px); }
-    input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
-    footer { padding: 10px 16px 14px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); background: var(--surface); }
+    footer { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px 14px; font-size: 12px; color: var(--muted); background: var(--side); border-top: 1px solid var(--line); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><img src="icons/128.png" alt="">Peeky</div>
-    <span class="status" data-t="menu_status"></span>
+    <span class="brand"><img src="icons/128.png" alt="">Peeky</span>
+    <span class="chip chip--ok" data-t="menu_status"></span>
   </header>
   <nav>
-    <button data-open="analyze.html">
+    <button class="go" data-open="analyze.html">
       <span class="ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M14 3v5h5"/><path d="M19 8v3"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.8-1.8"/></svg></span>
-      <span class="txt"><span data-t="menu_scan"></span><small data-t="menu_scan_hint"></small></span><span class="chev">›</span>
+      <span class="txt"><span data-t="menu_scan"></span><small data-t="menu_scan_hint"></small></span>
     </button>
-    <button data-open="https://mail.google.com/">
+    <button class="go" data-open="https://mail.google.com/">
       <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-      <span class="txt"><span data-t="setup_openGmail"></span></span><span class="chev">›</span>
+      <span class="txt"><span data-t="setup_openGmail"></span></span>
     </button>
-    <button data-open="options">
-      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
-      <span class="txt"><span data-t="menu_settings"></span><small data-t="menu_settings_hint"></small></span><span class="chev">›</span>
+    <button class="go" data-open="options">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+      <span class="txt"><span data-t="menu_settings"></span><small data-t="menu_settings_hint"></small></span>
     </button>
   </nav>
   <label class="row">
     <span data-t="setup_expert"></span>
     <input type="checkbox" id="expert"><span class="switch"></span>
   </label>
-  <footer data-t="privacy"></footer>
+  <footer><span>🔒</span><span data-t="privacy"></span></footer>
   <script type="module" src="popup.js"></script>
 </body>
 </html>
