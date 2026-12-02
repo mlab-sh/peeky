@@ -246,6 +246,12 @@ export function lookalikeOf(domain) {
       || [...RISKY].some(w => shown === o.core + w || shown === w + o.core);
     if (dist === 1 || (o.core.length >= 9 && dist === 2) || combo) return { brand: o.brand, real: o.domain, deliberate: false };
   }
+  // The brand as a subdomain of someone else's domain: paypal.secure-verify.ru, amazon-billing.update.xyz.
+  const sub = domain.split('.').slice(0, -base(domain).split('.').length);
+  for (const o of OFFICIAL) {
+    if (o.brand.ambiguous || o.core.length < 5) continue;
+    if (sub.some(l => l === o.core || l.split('-').includes(o.core))) return { brand: o.brand, real: o.domain, deliberate: false };
+  }
   return null;
 }
 
@@ -331,6 +337,24 @@ const FREEMAIL = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'outlook
   'live.fr', 'msn.com', 'yahoo.com', 'yahoo.fr', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'proton.me', 'protonmail.com',
   'gmx.com', 'gmx.de', 'gmx.fr', 'web.de', 'mail.com', 'laposte.net', 'orange.fr', 'wanadoo.fr', 'free.fr', 'sfr.fr',
   'yandex.ru', 'mail.ru', 'qq.com', '163.com', '126.com', 'naver.com']);
+// A free personal mailbox whose display name is nothing but a department or a service: "Mailbox Notice",
+// "Webmail Care Team", "IT Support". A person's name never consists only of these words.
+const ROLE_WORDS = new Set(['notice', 'notices', 'notification', 'notifications', 'alert', 'alerts', 'mailbox', 'mail', 'email', 'e',
+  'webmail', 'admin', 'administrator', 'administration', 'it', 'helpdesk', 'help', 'desk', 'support', 'team', 'care', 'security',
+  'service', 'services', 'billing', 'account', 'accounts', 'accounting', 'payroll', 'hr', 'human', 'resources', 'postmaster', 'system',
+  'systems', 'department', 'dept', 'center', 'centre', 'verification', 'update', 'office', 'finance', 'legal', 'compliance', 'customer',
+  'client', 'noreply', 'no', 'reply', 'server', 'quota', 'delivery', 'technical', 'tech', 'staff', 'portal', 'online', 'ticket', 'the',
+  'avis', 'equipe', 'assistance', 'informatique', 'securite', 'administrateur', 'messagerie', 'compte', 'comptabilite', 'facturation',
+  'ressources', 'humaines', 'direction', 'paie', 'servicio', 'soporte', 'cuenta', 'equipo', 'kundenservice', 'konto', 'abteilung',
+  'servizio', 'assistenza', 'atendimento', 'suporte', 'klantenservice', 'obsluga'].map(skeleton));
+// Words that make a subject about a brand a business message ("PayPal Billing Service", "DocuSign Remittance Receipt").
+const BUSINESS_WORDS = ['invoice', 'billing', 'bill', 'receipt', 'payment', 'refund', 'order', 'statement', 'document', 'documents',
+  'signature', 'sign', 'account', 'subscription', 'renewal', 'membership', 'delivery', 'package', 'parcel', 'shared', 'remittance',
+  'transfer', 'alert', 'security', 'verify', 'verification', 'suspended', 'locked', 'facture', 'paiement', 'remboursement', 'commande',
+  'recu', 'abonnement', 'compte', 'colis', 'livraison', 'virement', 'rechnung', 'zahlung', 'konto', 'paket', 'factura', 'pago', 'cuenta',
+  'pedido', 'paquete', 'fattura', 'pagamento', 'ordine', 'conta', 'fatura', 'encomenda', 'factuur', 'betaling', 'rekening', 'pakket',
+  'faktura', 'platnosc', 'zamowienie', 'paczka'].map(skeleton);
+
 // Still dangerous from a sender the user trusts: that account may have been hacked.
 const KEEP_FOR_TRUSTED = new Set(['attachment', 'attachment_double', 'attachment_rtlo', 'attachment_fake_program',
   'attachment_fake_html', 'link_ip', 'link_brand_lookalike', 'payment_change', 'blocked_sender', 'custom_keyword']);
@@ -533,7 +557,7 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   const mentions = brand => BRAND_NAMES.get(brand).some(n => about.includes(` ${n} `));
   const imitation = domain => {
     const l = lookalikeOf(domain);
-    return l && (l.deliberate || mentions(l.brand)) ? l : null;
+    return l && (l.deliberate || mentions(l.brand)) && !(confirmed && isOfficial(l.brand, from.domain)) ? l : null;
   };
   const fromFake = imitation(from.domain);
   if (!fromFake && mixedScripts(from.domain)) flag('warn', 'from_lookalike', unicodeHost(from.domain));
@@ -578,6 +602,21 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   // "news@shop.com" <info@shop.com> is just sloppy; the trick is a name showing another organization's address.
   if (nameEmail && nameEmail !== from.email && !sameOrg(nameEmail.split('@')[1])) flag('high', 'display_spoof', nameEmail, from.email);
 
+  // Free personal mailbox posing as a company, an administration or a department.
+  if (FREEMAIL.has(from.domain) && !ownSent && !claim) {
+    const words = skeleton(from.name).split(' ').filter(Boolean);
+    const selfCore = selfDomain && !FREEMAIL.has(selfDomain) ? skeleton(coreLabel(selfDomain)) : null;
+    const subjectWords = ` ${skeleton(subject)} `;
+    const subjectBrand = BRANDS.find(b => !b.ambiguous && BRAND_NAMES.get(b).some(n => n.length >= 4 && subjectWords.includes(` ${n} `)));
+    if (words.length && words.every(w => ROLE_WORDS.has(w) || w === selfCore || /^\d+$/.test(w)) && words.some(w => w !== selfCore && !/^\d+$/.test(w))) {
+      flag(soft, 'freemail_impersonation', from.name, from.domain);
+    } else if (subjectBrand && BUSINESS_WORDS.some(w => subjectWords.includes(` ${w} `)) && /\d{3,}|[®™#]/.test(subject)) {
+      // Brand + business word + a reference number or ® ("PayPal Billing Service 6428"): written as the brand, not by a
+      // friend asking "Ma commande Amazon est arrivée ?".
+      flag(soft, 'freemail_impersonation', subjectBrand.brand, from.domain);
+    }
+  }
+
   const rp = addr(h['return-path']?.[0]);
   // Emailing platforms always use their own bounce address: only worth a note, and nothing once DMARC vouched for the sender.
   if (!confirmed && rp.domain && from.domain && base(rp.domain) !== base(from.domain)) flag('info', 'return_path', rp.domain, from.domain);
@@ -598,10 +637,29 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
     const own = [];
     const flag = (...a) => { const f = outerFlag(...a); if (f) own.push(f); };
     const resolved = resolveLink(href.replace(/&amp;/g, '&'));
+    // data:text/html opens a page built inside the email itself: only phishing does that. javascript: / vbscript: run
+    // code; old templates used them for pop-ups and browsers neutralize them, so they're an alert, not a strong one.
+    if (resolved && /^(javascript|vbscript|data):$/i.test(resolved.url.protocol)) {
+      const scheme = resolved.url.protocol.slice(0, -1).toLowerCase();
+      if (scheme === 'data' ? !/^data:image\//i.test(resolved.url.href) : !/^javascript:\s*(void\b|;|$)/i.test(resolved.url.href)) {
+        flag(scheme === 'data' ? 'high' : 'warn', 'link_script', scheme);
+      }
+      return;
+    }
     if (!resolved || !/^https?:$/.test(resolved.url.protocol)) return;
     const { url, via } = resolved;
     const host = url.hostname.toLowerCase();
     if (IP_HOST.test(host)) flag('high', 'link_ip', host);
+    // https://www.paypal.com@evil.ru/ : everything before "@" is a user name, the site is what comes after.
+    const user = decodeURIComponent(url.username || '');
+    if (user.includes('.')) flag('high', 'link_userinfo', user, host);
+    // The brand's name in the path of another site (evil.ru/paypal/login), in an email about that brand asking to log in.
+    const segs = ` ${skeleton(url.pathname)} `;
+    const pathBrand = !(confirmed && marketing) && BRANDS.find(b => !b.ambiguous && mentions(b) && !isOfficial(b, host)
+      && BRAND_NAMES.get(b).some(n => n.length >= 5 && segs.includes(` ${n} `)));
+    if (pathBrand && CRED_WORDS.some(w => ` ${skeleton(inner + ' ' + url.pathname)} `.includes(` ${w} `)) && !(confirmed && isOfficial(pathBrand, from.domain))) {
+      flag('warn', 'link_brand_path', host, pathBrand.brand);
+    }
     const linkFake = imitation(host);
     if (linkFake) flag('high', 'link_brand_lookalike', unicodeHost(host), linkFake.real);
     else if (mixedScripts(host)) flag('warn', 'link_lookalike', unicodeHost(host));

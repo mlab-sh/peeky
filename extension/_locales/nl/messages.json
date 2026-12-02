@@ -65,6 +65,15 @@
   "f_link_ip": {
     "message": "Een link leidt naar een kaal nummeradres ($1) in plaats van een echte website"
   },
+  "f_link_script": {
+    "message": "Een link voert code uit ($1:) in plaats van een website te openen"
+  },
+  "f_link_userinfo": {
+    "message": "Een link begint met $1 om vertrouwd te lijken, maar gaat eigenlijk naar $2"
+  },
+  "f_link_brand_path": {
+    "message": "Een link naar $1 zet de naam $2 in het adres om officieel te lijken"
+  },
   "f_link_lookalike": {
     "message": "Een link leidt naar een site met misleidende letters ($1)"
   },
@@ -196,6 +205,9 @@
   },
   "f_brand_spoof": {
     "message": "Hij beweert van $1 te komen, maar is verstuurd vanaf $2, dat niet van $1 is"
+  },
+  "f_freemail_impersonation": {
+    "message": "Het doet zich voor als $1 maar is verstuurd vanaf een gratis persoonlijke mailbox ($2)"
   },
   "f_brand_ok": {
     "message": "Hij komt echt van $1"

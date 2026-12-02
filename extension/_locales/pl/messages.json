@@ -65,6 +65,15 @@
   "f_link_ip": {
     "message": "Link prowadzi do adresu liczbowego ($1) zamiast do prawdziwej strony"
   },
+  "f_link_script": {
+    "message": "Link uruchamia kod ($1:) zamiast otwierać stronę"
+  },
+  "f_link_userinfo": {
+    "message": "Link zaczyna się od $1, by wyglądać znajomo, ale prowadzi do $2"
+  },
+  "f_link_brand_path": {
+    "message": "Link do $1 umieszcza nazwę $2 w adresie, by wyglądać oficjalnie"
+  },
   "f_link_lookalike": {
     "message": "Link prowadzi do strony z mylącymi literami ($1)"
   },
@@ -196,6 +205,9 @@
   },
   "f_brand_spoof": {
     "message": "Podaje się za $1, ale wysłano go z $2, które nie należy do $1"
+  },
+  "f_freemail_impersonation": {
+    "message": "Podaje się za $1, ale wysłano go z darmowej prywatnej skrzynki ($2)"
   },
   "f_brand_ok": {
     "message": "Naprawdę pochodzi od $1"

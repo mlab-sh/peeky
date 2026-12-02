@@ -333,8 +333,33 @@ assert.equal(lvl(drive, 'brand_spoof'), 'high'); assert.equal(lvl(drive, 'creden
 assert.equal(legit({ auth: MC_AUTH, html: '<a href="https://x.example/u">Unsubscribe</a>' }).kind, null);
 assert.equal(legit({ auth: 'spf=none; dkim=none', html: '<a href="https://x.example/u">Unsubscribe</a>' }).kind, 'spam');
 assert.equal(linkFindings('<a href="https://linkprotect.cudasvc.com/url?a=https%3a%2f%2fpaypa1.com%2flogin&amp;c=E">www.paypal.com</a>'), 'link_brand_lookalike:high,link_mismatch:high');
+// Free personal mailbox posing as a department or a brand
+const fm = (from, subject = 'Bonjour', opts) => lvl(mail({ from, subject, headers: ['Authentication-Results: mx.google.com; dkim=pass header.i=@gmail.com; spf=pass smtp.mailfrom=x@gmail.com; dmarc=pass header.from=gmail.com'] }, opts), 'freemail_impersonation');
+assert.equal(fm('Mailbox Notice <awet2001awet@hotmail.com>'), 'warn');
+assert.equal(fm('Webmail Care Team <x22@yahoo.com>'), 'warn');
+assert.equal(fm('IT Monkey Notice <p.kumar8@icloud.com>', 'x', { self: 'jose@monkey.org' }), 'warn');
+assert.equal(fm('Francis M. Brown <fb453@gmail.com>', 'PayPal Billing Service 6428'), 'warn');
+assert.equal(fm('Admin Shared <w1332@hotmail.com>', 'Remittance Receipt - DocuSign®'), 'warn');
+// must NOT trigger
+assert.equal(fm('Marie Dupont <marie@gmail.com>', 'Ma commande Amazon est arrivée ?'), 'none'); // a friend talking about an order
+assert.equal(fm('Marie Dupont <marie@gmail.com>', 'Photos du week-end'), 'none');
+assert.equal(fm('Marie Dupont <marie@gmail.com>', 'Tu as vu le nouveau film sur Netflix ?'), 'none'); // brand, no business word
+assert.equal(fm('Support <help@boutique.fr>'), 'none'); // not a free mailbox
+assert.equal(fm('Mailbox Notice <awet@hotmail.com>', 'x', { context: { seen: {} } }), 'info'); // known sender
+
+// Link traps
+assert.equal(linkFindings('<a href="https://www.paypal.com@evil.ru/login">Connexion</a>'), 'link_userinfo:high');
+assert.equal(linkFindings('<a href="https://alice@bitbucket.org/team/repo.git">repo</a>'), 'none'); // plain user name: a clone URL
+assert.equal(linkFindings('<a href="javascript:fetch(\'//evil.ru\')">Ouvrir</a>'), 'link_script:warn');
+assert.equal(linkFindings('<a href="javascript:void(0)">Menu</a>'), 'none');
+assert.equal(linkFindings('<a href="data:text/html;base64,PGh0bWw+">Facture</a>'), 'link_script:high');
+assert.equal(linkFindings('<a href="data:image/png;base64,iVBOR">logo</a>'), 'none');
+assert.equal(look({ subject: 'Votre compte PayPal', html: '<a href="https://paypal.secure-verify.ru/">Vérifier</a>' }), 'link_brand_lookalike:paypal.secure-verify.ru|paypal.com');
+assert.equal(look({ html: '<a href="https://paypal.secure-verify.ru/">Vérifier</a>' }), 'none'); // email never mentions PayPal
+assert.equal(linkFindings('<p>Votre compte PayPal est limité.</p><a href="https://evil.ru/paypal/login.php">Se connecter</a>'), 'link_brand_path:warn');
+assert.equal(linkFindings('<p>PayPal lance une nouvelle offre.</p><a href="https://news.example.org/2026/paypal-new-offer">Lire</a>'), 'none'); // no login words
 for (const lang of Object.keys(LANGS)) {
   const msgs = JSON.parse(readFileSync(`extension/_locales/${lang}/messages.json`, 'utf8'));
-  for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
+  for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'f_freemail_impersonation', 'f_link_script', 'f_link_userinfo', 'f_link_brand_path', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
 }
 console.log('ok');

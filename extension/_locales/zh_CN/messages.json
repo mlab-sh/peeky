@@ -65,6 +65,15 @@
   "f_link_ip": {
     "message": "一个链接指向纯数字地址 ($1)，而不是真正的网站"
   },
+  "f_link_script": {
+    "message": "链接会执行代码（$1:），而不是打开网站"
+  },
+  "f_link_userinfo": {
+    "message": "链接以 $1 开头以显得眼熟，实际却指向 $2"
+  },
+  "f_link_brand_path": {
+    "message": "指向 $1 的链接在地址中加入 $2 的名称以显得官方"
+  },
   "f_link_lookalike": {
     "message": "一个链接指向使用以假乱真字符的网站 ($1)"
   },
@@ -196,6 +205,9 @@
   },
   "f_brand_spoof": {
     "message": "它自称来自 $1，但发送自不属于 $1 的 $2"
+  },
+  "f_freemail_impersonation": {
+    "message": "它自称是 $1，却是从免费个人邮箱（$2）发出的"
   },
   "f_brand_ok": {
     "message": "它确实来自 $1"

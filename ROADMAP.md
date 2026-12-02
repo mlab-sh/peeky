@@ -31,7 +31,7 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 - P1 Coche bleue BIMI de Gmail lue dans la page comme confirmation positive
 - P1 Plus de marques : tirer la liste des cibles de phishing d'OpenPhish / PhishTank, et les domaines secondaires des journaux de certificats (crt.sh)
 - ✅ **Domaines sosies** (expéditeur, Reply-To, liens) : lettres trompeuses / punycode et domaine officiel en sous-domaine → toujours ; fautes de frappe et marque + mot piège → seulement si le mail parle de la marque ; jamais de faute de frappe sur les noms courts ou courants ; domaines accentués légitimes (bücher.de) ignorés, alerte générique seulement si un domaine mélange les alphabets
-- P0 Messagerie gratuite (gmail, outlook.com…) qui se fait passer pour une entreprise ou une administration — vu dans le corpus 2024 : « PayPal Billing Service » depuis gmail.com, « Monkey DocuSign® » depuis hotmail.com
+- ✅ Messagerie gratuite (gmail, outlook.com…) qui se fait passer pour un service (nom d'affichage fait uniquement de mots comme « Mailbox Notice », « IT Support », « Webmail Care Team ») ou pour une marque (marque + mot d'affaire + n° de référence ou ® dans l'objet : « PayPal Billing Service 6428 ») ; note seulement si l'expéditeur est déjà connu
 - P0 **Fraude au président / BEC** : nom d'un collègue ou du dirigeant, envoyé depuis l'extérieur
 - ✅ Adresse ou domaine du destinataire dans l'objet (« Your jose@monkey.org storage… ») ; marque dans le nom du Reply-To (partages Google Drive détournés)
 - P1 Nom de l'organisation du destinataire dans l'objet ou le nom d'expéditeur (« Monkey Payroll Report », monkey-hr@xserver.jp) — risque de faux positifs avec les partenaires, à doser
@@ -45,7 +45,8 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 - ✅ Redirections dépliées : Microsoft Safe Links, Proofpoint v2/v3, Google, Facebook et tout traceur qui porte la destination en paramètre (jusqu'à 5 niveaux)
 - P1 🌐 Mimecast et outils d'emailing (Mailchimp, Sendgrid…) : liens opaques, il faut suivre la redirection
 - ✅ Raccourcisseurs (bit.ly, t.co, tinyurl…) : note ; P1 🌐 suivre la redirection pour voir la destination finale
-- P0 `user@host` dans l'URL, `javascript:` / `data:` URI, nombre de sous-domaines excessif, nom de marque dans un sous-domaine ou le chemin
+- ✅ `user@host` dans l'URL (alerte forte si la partie avant @ ressemble à un domaine), `data:text/html` (forte), `javascript:` / `vbscript:` (alerte, sauf `void(0)`), marque en sous-domaine d'un autre site (paypal.secure-verify.ru, si le mail parle de la marque), marque dans le chemin + mot de connexion (alerte)
+- P2 Nombre de sous-domaines excessif : les traceurs de clic en ont autant que les phishings, peu discriminant
 - ✅ Hébergements gratuits (Firebase, pages.dev, workers.dev, Netlify, Vercel, Google Forms/Sites, Microsoft Forms…) : alerte seulement si le mail parle de connexion / compte / d'une marque, sinon note ; tunnels (ngrok, trycloudflare) et IPFS : toujours alerte
 - ✅ URL dans le texte brut analysées aussi
 - P1 Extensions de domaine à risque (.zip, .mov, .top, .xyz, .click…)
@@ -104,7 +105,7 @@ Principe : le contenu seul fait rarement un verdict. Urgence, menaces, demande d
 
 ## 11. Qualité et publication
 - ✅ `npm run corpus -- export.mbox` : passe une boîte réelle (export Google Takeout) en local et liste tout ce qui n'est pas « ok » ; `--verified` simule un DMARC valide (vieux corpus), `--self=adresse` active les règles liées au destinataire.
-  Mesure actuelle (SpamAssassin ham 2002–2003 en mode vérifié / phishing Nazario 2024) : 1 397 / 1 400 et 228 / 250 mails légitimes « ok » (avant : 0) ; 95 / 403 phishings jugés « ok » (avant : 56, mais dont une bonne partie attrapée par erreur, via « DMARC absent = échec » et « fichier.pdf = domaine »)
+  Mesure actuelle (SpamAssassin ham 2002–2003 en mode vérifié / phishing Nazario 2024) : 1 397 / 1 400 et 228 / 250 mails légitimes « ok » (avant : 0) ; 91 / 403 phishings jugés « ok » (avant : 56, mais dont une bonne partie attrapée par erreur, via « DMARC absent = échec » et « fichier.pdf = domaine »)
 - P0 Corpus de test : vrais phishings (corpus Nazario, PhishTank) et vrais mails légitimes (SpamAssassin ham, newsletters) pour mesurer les faux positifs à chaque version
 - P0 Intégration continue (tests à chaque commit), fuzzing du parseur, performance sur les gros mails
 - P0 Politique de confidentialité, captures pour les stores, publication Chrome Web Store / Firefox Add-ons / Edge Add-ons
