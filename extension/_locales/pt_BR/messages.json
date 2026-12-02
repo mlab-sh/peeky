@@ -38,6 +38,9 @@
   "f_auth_ok": {
     "message": "A identidade do remetente foi confirmada"
   },
+  "f_auth_freemail": {
+    "message": "Enviado de uma conta $1 real — qualquer pessoa pode criar uma, então isso não diz quem escreveu"
+  },
   "f_auth_unknown": {
     "message": "Não conseguimos confirmar quem realmente enviou este e-mail"
   },

@@ -38,6 +38,9 @@
   "f_auth_ok": {
     "message": "De identiteit van de afzender is bevestigd"
   },
+  "f_auth_freemail": {
+    "message": "Verstuurd vanaf een echt $1-account — iedereen kan er een maken, dus het zegt niet wie het schreef"
+  },
   "f_auth_unknown": {
     "message": "We konden niet bevestigen wie deze e-mail echt heeft verstuurd"
   },

@@ -38,6 +38,9 @@
   "f_auth_ok": {
     "message": "The sender's identity was confirmed"
   },
+  "f_auth_freemail": {
+    "message": "Sent from a real $1 account — anyone can create one, so it doesn't tell who wrote it"
+  },
   "f_auth_unknown": {
     "message": "We couldn't confirm who really sent this email"
   },

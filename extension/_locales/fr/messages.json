@@ -38,6 +38,9 @@
   "f_auth_ok": {
     "message": "L'identité de l'expéditeur a été confirmée"
   },
+  "f_auth_freemail": {
+    "message": "Envoyé depuis un vrai compte $1 — n'importe qui peut en créer un, ça ne dit pas qui l'a écrit"
+  },
   "f_auth_unknown": {
     "message": "Impossible de confirmer qui a vraiment envoyé cet e-mail"
   },

@@ -3,7 +3,7 @@ import { db } from './db.js';
 
 // Every check Peeky runs, grouped as shown in Settings → Detections. "ok" checks (positive signals) are on/off only.
 const GROUPS = {
-  grp_identity: ['auth_ok', 'auth_unknown', 'auth_unaligned', 'spf_fail', 'dkim_fail', 'dmarc_fail', 'dmarc_missing', 'forwarded', 'bimi_ok', 'from_missing', 'own_message'],
+  grp_identity: ['auth_ok', 'auth_freemail', 'auth_unknown', 'auth_unaligned', 'spf_fail', 'dkim_fail', 'dmarc_fail', 'dmarc_missing', 'forwarded', 'bimi_ok', 'from_missing', 'own_message'],
   grp_headers: ['return_path', 'reply_to', 'received_time', 'slow_transit', 'date_future', 'date_missing', 'msgid_missing', 'bulk_tool', 'web_script'],
   grp_brand: ['brand_spoof', 'freemail_impersonation', 'brand_ok', 'display_spoof', 'sender_lookalike', 'from_lookalike'],
   grp_links: ['link_mismatch', 'link_ip', 'link_script', 'link_userinfo', 'link_brand_path', 'link_brand_lookalike', 'link_lookalike', 'link_shortener', 'link_free_host'],

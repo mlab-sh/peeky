@@ -38,6 +38,9 @@
   "f_auth_ok": {
     "message": "Tożsamość nadawcy została potwierdzona"
   },
+  "f_auth_freemail": {
+    "message": "Wysłano z prawdziwego konta $1 — każdy może takie założyć, więc nie mówi to, kto je napisał"
+  },
   "f_auth_unknown": {
     "message": "Nie udało się potwierdzić, kto naprawdę wysłał ten e-mail"
   },

@@ -474,12 +474,15 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   const officialDomain = !!from.domain && BRANDS.some(b => isOfficial(b, from.domain));
   // fail = the domain says "not us"; none / softfail / neutral / temperror… = nobody vouches, weaker.
   const failFlags = level => { for (const k of ['spf', 'dkim']) if (res[k] && res[k] !== 'pass') flag(level ?? (res[k] === 'fail' ? 'high' : 'warn'), `${k}_fail`); };
+  // A verified free mailbox only proves the account exists: anyone can create robert1994@gmail.com. Say that instead of a
+  // reassuring "identity confirmed" that users read as "trustworthy person".
+  const authOk = () => FREEMAIL.has(from.domain) ? flag('info', 'auth_freemail', from.domain) : flag('ok', 'auth_ok');
   if (ownSent) { confirmed = true; flag('info', 'own_message'); }
   else if (forwarded && [res.spf, res.dkim, res.dmarc].some(r => r !== 'pass')) {
-    (confirmed = true, flag('ok', 'auth_ok')); flag('info', 'forwarded', forwarder || '?');
+    (confirmed = true, authOk()); flag('info', 'forwarded', forwarder || '?');
   } else if (res.dmarc === 'pass') {
     // DMARC needs only one of SPF / DKIM, aligned with the visible domain: a soft SPF or a broken extra signature doesn't matter.
-    (confirmed = true, flag('ok', 'auth_ok'));
+    (confirmed = true, authOk());
   } else if (res.dmarc === 'fail') {
     // Nothing vouches at all, or a big brand's domain (their policy is strict, so this is forgery): strong.
     // Otherwise it's usually a sender whose emailing platform was never set up to sign for their domain.
@@ -488,7 +491,7 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
     failFlags(strong ? undefined : 'info');
   } else if (aligned) {
     // No DMARC record (Gmail just omits it): SPF or DKIM passed for the sender's own domain, so identity still holds.
-    (confirmed = true, flag('ok', 'auth_ok')); flag('info', 'dmarc_missing');
+    (confirmed = true, authOk()); flag('info', 'dmarc_missing');
   } else if (passedAny) {
     // Signed, but by someone else (typically the emailing platform): can't vouch for the visible sender.
     flag(context.seen ? 'info' : 'warn', 'auth_unaligned', dkimDomains[0] || spfDomain || '?', from.domain || '?');

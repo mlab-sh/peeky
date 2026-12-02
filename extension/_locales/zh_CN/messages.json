@@ -38,6 +38,9 @@
   "f_auth_ok": {
     "message": "发件人身份已确认"
   },
+  "f_auth_freemail": {
+    "message": "从真实的 $1 账户发送 — 任何人都可以注册，因此无法说明是谁写的"
+  },
   "f_auth_unknown": {
     "message": "无法确认这封邮件的真实发件人"
   },

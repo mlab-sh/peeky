@@ -38,6 +38,9 @@
   "f_auth_ok": {
     "message": "L'identità del mittente è stata confermata"
   },
+  "f_auth_freemail": {
+    "message": "Inviata da un vero account $1 — chiunque può crearne uno, quindi non dice chi l'ha scritta"
+  },
   "f_auth_unknown": {
     "message": "Non siamo riusciti a confermare chi ha davvero inviato questa email"
   },

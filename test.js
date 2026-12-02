@@ -362,6 +362,7 @@ assert.equal(linkFindings('<p>PayPal lance une nouvelle offre.</p><a href="https
 const GMAIL_OK = 'Authentication-Results: mx.google.com; dkim=pass header.i=@gmail.com; spf=pass smtp.mailfrom=r@gmail.com; dmarc=pass header.from=gmail.com';
 const pitch = 'Hi mlab-sh,\n\nCame across postmortem this week and read through it. Getting projects like this in front of people is what I do. I noticed a few more things like that. Want them? Just reply yes.\n\nRober M';
 const cold = mail({ from: 'Robert Miles <robertmiles19941@gmail.com>', subject: 'I read postmortem like a stranger would', body: pitch, headers: [GMAIL_OK] }, { context: { seen: null } });
+assert.equal(lvl(cold, 'auth_ok'), 'none'); assert.deepEqual(cold.findings.find(f => f.code === 'auth_freemail')?.args, ['gmail.com']); // not "identity confirmed"
 assert.equal(lvl(cold, 'cold_outreach'), 'warn'); assert.equal(cold.kind, 'spam'); assert.equal(localize(cold, t, {}).title, en.verdict_spam.message);
 assert.equal(lvl(mail({ from: 'Robert <r@gmail.com>', body: pitch, headers: [GMAIL_OK] }, { context: { seen: {} } }), 'cold_outreach'), 'none'); // someone you already talk to
 assert.equal(lvl(mail({ body: 'I came across your message from yesterday, thanks!' }, { context: { seen: null } }), 'cold_outreach'), 'none'); // one weak phrase
@@ -373,6 +374,6 @@ assert.equal(filedPhish.verdict, 'danger'); assert.equal(localize(filedPhish, t,
 assert.equal(localize(newsletter, t, {}).tag, null);
 for (const lang of Object.keys(LANGS)) {
   const msgs = JSON.parse(readFileSync(`extension/_locales/${lang}/messages.json`, 'utf8'));
-  for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'f_freemail_impersonation', 'f_cold_outreach', 'f_gmail_spam', 'tag_spam', 'tag_commercial', 'f_link_script', 'f_link_userinfo', 'f_link_brand_path', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
+  for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'f_freemail_impersonation', 'f_cold_outreach', 'f_gmail_spam', 'tag_spam', 'tag_commercial', 'f_auth_freemail', 'f_link_script', 'f_link_userinfo', 'f_link_brand_path', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
 }
 console.log('ok');
