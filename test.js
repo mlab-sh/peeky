@@ -358,8 +358,21 @@ assert.equal(look({ subject: 'Votre compte PayPal', html: '<a href="https://payp
 assert.equal(look({ html: '<a href="https://paypal.secure-verify.ru/">Vérifier</a>' }), 'none'); // email never mentions PayPal
 assert.equal(linkFindings('<p>Votre compte PayPal est limité.</p><a href="https://evil.ru/paypal/login.php">Se connecter</a>'), 'link_brand_path:warn');
 assert.equal(linkFindings('<p>PayPal lance une nouvelle offre.</p><a href="https://news.example.org/2026/paypal-new-offer">Lire</a>'), 'none'); // no login words
+// Cold outreach and Gmail's own Spam verdict (real case: "Hi mlab-sh, came across postmortem… Want them? Just reply yes.")
+const GMAIL_OK = 'Authentication-Results: mx.google.com; dkim=pass header.i=@gmail.com; spf=pass smtp.mailfrom=r@gmail.com; dmarc=pass header.from=gmail.com';
+const pitch = 'Hi mlab-sh,\n\nCame across postmortem this week and read through it. Getting projects like this in front of people is what I do. I noticed a few more things like that. Want them? Just reply yes.\n\nRober M';
+const cold = mail({ from: 'Robert Miles <robertmiles19941@gmail.com>', subject: 'I read postmortem like a stranger would', body: pitch, headers: [GMAIL_OK] }, { context: { seen: null } });
+assert.equal(lvl(cold, 'cold_outreach'), 'warn'); assert.equal(cold.kind, 'spam'); assert.equal(localize(cold, t, {}).title, en.verdict_spam.message);
+assert.equal(lvl(mail({ from: 'Robert <r@gmail.com>', body: pitch, headers: [GMAIL_OK] }, { context: { seen: {} } }), 'cold_outreach'), 'none'); // someone you already talk to
+assert.equal(lvl(mail({ body: 'I came across your message from yesterday, thanks!' }, { context: { seen: null } }), 'cold_outreach'), 'none'); // one weak phrase
+const filed = mail({ body: 'Bonjour' }, { context: { gmailSpam: true } });
+assert.equal(lvl(filed, 'gmail_spam'), 'warn'); assert.equal(filed.kind, 'spam'); assert.equal(filed.verdict, 'suspect');
+assert.equal(localize(filed, t, {}).tag, null); // the title already says spam
+const filedPhish = analyze(readFileSync('samples/phish.eml', 'utf8'), { context: { gmailSpam: true } });
+assert.equal(filedPhish.verdict, 'danger'); assert.equal(localize(filedPhish, t, {}).tag, en.tag_spam.message); // dangerous + Spam tag
+assert.equal(localize(newsletter, t, {}).tag, null);
 for (const lang of Object.keys(LANGS)) {
   const msgs = JSON.parse(readFileSync(`extension/_locales/${lang}/messages.json`, 'utf8'));
-  for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'f_freemail_impersonation', 'f_link_script', 'f_link_userinfo', 'f_link_brand_path', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
+  for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'f_freemail_impersonation', 'f_cold_outreach', 'f_gmail_spam', 'tag_spam', 'tag_commercial', 'f_link_script', 'f_link_userinfo', 'f_link_brand_path', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
 }
 console.log('ok');

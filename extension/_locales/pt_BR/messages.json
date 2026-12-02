@@ -23,6 +23,12 @@
   "verdict_spam": {
     "message": "Provavelmente spam"
   },
+  "tag_spam": {
+    "message": "Spam"
+  },
+  "tag_commercial": {
+    "message": "Newsletter"
+  },
   "seeWhy": {
     "message": "Ver por quê"
   },
@@ -304,6 +310,12 @@
   },
   "f_spam": {
     "message": "Envio em massa de um remetente que não conseguimos verificar: provavelmente spam"
+  },
+  "f_cold_outreach": {
+    "message": "Abordagem comercial não solicitada de alguém com quem você nunca conversou (\"me deparei com seu…\", \"responda sim\")"
+  },
+  "f_gmail_spam": {
+    "message": "O próprio Gmail colocou este e-mail no Spam"
   },
   "f_custom_keyword": {
     "message": "Contém uma das suas palavras de alerta: $1"

@@ -24,11 +24,15 @@ export async function loadT(lang) {
 export function localize(report, t, settings) {
   const text = f => t('f_' + f.code, f.args.map(a => a.startsWith?.('@') ? t(a.slice(1)) : a));
   const verdict = report ? report.verdict : 'error';
+  const titleKey = report?.kind === 'commercial' && verdict === 'ok' ? 'verdict_commercial'
+    : report?.kind === 'spam' && verdict === 'suspect' ? 'verdict_spam' : 'verdict_' + verdict;
   return {
     verdict,
     theme: settings.theme || 'light',
     // Newsletters / ads get their own title when nothing else is wrong, and unverifiable mass mail is called spam.
-    title: t(report?.kind === 'commercial' && verdict === 'ok' ? 'verdict_commercial' : report?.kind === 'spam' && verdict === 'suspect' ? 'verdict_spam' : 'verdict_' + verdict),
+    title: t(titleKey),
+    // Otherwise the category shows as a tag next to the title (a dangerous email Gmail filed in Spam: "dangerous" + "Spam").
+    tag: report?.kind && titleKey === 'verdict_' + verdict ? t('tag_' + report.kind) : null,
     seeWhy: t('seeWhy'),
     hidden: verdict === 'ok' && !settings.showSafe,
     // args starting with "@" are message keys (e.g. the AI's intent), translated too.

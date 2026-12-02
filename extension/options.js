@@ -9,7 +9,7 @@ const GROUPS = {
   grp_links: ['link_mismatch', 'link_ip', 'link_script', 'link_userinfo', 'link_brand_path', 'link_brand_lookalike', 'link_lookalike', 'link_shortener', 'link_free_host'],
   grp_attachments: ['attachment', 'attachment_double', 'attachment_rtlo', 'attachment_fake_program', 'attachment_fake_html', 'attachment_fake_archive'],
   grp_content: ['urgency', 'threat', 'credentials', 'recipient_in_subject', 'secrecy', 'payment_change', 'gift_card_scam', 'sextortion', 'crypto_address',
-    'commercial', 'spam', 'zero_width', 'zero_width_text', 'hidden_text', 'fake_reply', 'image_only', 'callback_scam', 'custom_keyword'],
+    'commercial', 'spam', 'cold_outreach', 'gmail_spam', 'zero_width', 'zero_width_text', 'hidden_text', 'fake_reply', 'image_only', 'callback_scam', 'custom_keyword'],
   grp_context: ['blocked_sender', 'trusted_sender', 'vip_spoof', 'colleague_spoof', 'first_contact'],
   grp_ai: ['ai_intent'],
 };

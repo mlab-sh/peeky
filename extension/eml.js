@@ -769,9 +769,16 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
     if (DANGEROUS_EXT.test(name)) flag('high', 'attachment', name);
   }
 
+  // Cold sales outreach: a stranger's "came across your project… just reply yes". One strong phrase or two weaker ones,
+  // only from someone never seen before and outside the organization.
+  const cold = PHRASES.coldOutreach.filter(p => about.includes(` ${p} `));
+  const coldFlag = !context.seen && !ownSent && !inOrg(from.domain) && (cold.some(p => PHRASES.coldStrong.includes(p)) || cold.length >= 2)
+    && flag('warn', 'cold_outreach');
+  // Gmail itself filed it in Spam: Peeky must not contradict that with "no warning signs".
+  const gmailSpam = context.gmailSpam && flag('warn', 'gmail_spam');
   // Mass mailing: from a verified sender it's a newsletter / ad, from an unverifiable one it's spam.
-  const kind = confirmed ? (marketing && flag('info', 'commercial') ? 'commercial' : null)
-    : (marketing || unsubLink) && flag('warn', 'spam') ? 'spam' : null;
+  const massSpam = !confirmed && (marketing || unsubLink) && flag('warn', 'spam');
+  const kind = massSpam || coldFlag || gmailSpam ? 'spam' : confirmed && marketing && flag('info', 'commercial') ? 'commercial' : null;
 
   // A verified sender the user trusts: everything becomes a note, except what stays dangerous even from a real
   // (possibly hacked) account.

@@ -23,6 +23,12 @@
   "verdict_spam": {
     "message": "Wahrscheinlich Spam"
   },
+  "tag_spam": {
+    "message": "Spam"
+  },
+  "tag_commercial": {
+    "message": "Newsletter"
+  },
   "seeWhy": {
     "message": "Warum?"
   },
@@ -304,6 +310,12 @@
   },
   "f_spam": {
     "message": "Massenmail von einem Absender, den wir nicht überprüfen konnten: wahrscheinlich Spam"
+  },
+  "f_cold_outreach": {
+    "message": "Unerwünschtes Verkaufsangebot von jemandem, mit dem Sie nie Kontakt hatten („bin auf Ihr … gestoßen“, „antworten Sie einfach mit Ja“)"
+  },
+  "f_gmail_spam": {
+    "message": "Gmail selbst hat diese E-Mail in den Spam verschoben"
   },
   "f_custom_keyword": {
     "message": "Sie enthält eines deiner Warn-Stichwörter: $1"

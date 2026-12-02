@@ -23,6 +23,12 @@
   "verdict_spam": {
     "message": "Waarschijnlijk spam"
   },
+  "tag_spam": {
+    "message": "Spam"
+  },
+  "tag_commercial": {
+    "message": "Nieuwsbrief"
+  },
   "seeWhy": {
     "message": "Waarom?"
   },
@@ -304,6 +310,12 @@
   },
   "f_spam": {
     "message": "Massamail van een afzender die we niet konden verifiëren: waarschijnlijk spam"
+  },
+  "f_cold_outreach": {
+    "message": "Ongevraagd verkooppraatje van iemand met wie u nooit contact had (\"kwam uw … tegen\", \"antwoord ja\")"
+  },
+  "f_gmail_spam": {
+    "message": "Gmail heeft deze e-mail zelf als spam gemarkeerd"
   },
   "f_custom_keyword": {
     "message": "Hij bevat een van je waarschuwingswoorden: $1"

@@ -23,6 +23,12 @@
   "verdict_spam": {
     "message": "Probably spam"
   },
+  "tag_spam": {
+    "message": "Spam"
+  },
+  "tag_commercial": {
+    "message": "Newsletter"
+  },
   "seeWhy": {
     "message": "See why"
   },
@@ -304,6 +310,12 @@
   },
   "f_spam": {
     "message": "Mass mailing from a sender we couldn't verify: probably spam"
+  },
+  "f_cold_outreach": {
+    "message": "Unsolicited sales pitch from someone you've never exchanged with (\"came across your…\", \"just reply yes\")"
+  },
+  "f_gmail_spam": {
+    "message": "Gmail itself put this email in Spam"
   },
   "f_custom_keyword": {
     "message": "It contains one of your alert keywords: $1"

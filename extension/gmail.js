@@ -40,15 +40,18 @@ async function fetchRaw(permmsgid) {
 async function check(msgEl) {
   done.add(msgEl);
   const id = msgEl.getAttribute('data-message-id').replace(/^#/, '');
+  // Gmail's own verdict: the conversation is open from the Spam folder (#spam/…, the same in every language).
+  const spam = location.hash.startsWith('#spam');
+  const key = id + (spam ? ':spam' : ''); // marked "not spam" later: analyzed again, not served the spam verdict
   // Already analyzed recently: show the verdict at once, no download, no new analysis.
-  const cached = await chrome.runtime.sendMessage({ cached: id });
+  const cached = await chrome.runtime.sendMessage({ cached: key });
   if (cached) { guard(msgEl, cached); if (!cached.hidden) msgEl.before(peekyReport(cached)); return; }
   const loader = peekyReport(await chrome.runtime.sendMessage({ checking: true }));
   // Inside the message Gmail lays children out side by side; as a sibling the card spans the full width above it.
   msgEl.before(loader);
   let raw = null;
   try { raw = await fetchRaw(id); } catch (e) { console.warn(e); }
-  const view = await chrome.runtime.sendMessage({ raw, self: accountEmail(), record: true, cacheKey: id });
+  const view = await chrome.runtime.sendMessage({ raw, self: accountEmail(), spam, record: true, cacheKey: key });
   guard(msgEl, view);
   if (!view || view.hidden) loader.remove(); else loader.replaceWith(peekyReport(view));
 }

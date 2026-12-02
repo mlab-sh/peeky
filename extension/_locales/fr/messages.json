@@ -23,6 +23,12 @@
   "verdict_spam": {
     "message": "Probablement du spam"
   },
+  "tag_spam": {
+    "message": "Spam"
+  },
+  "tag_commercial": {
+    "message": "Newsletter"
+  },
   "seeWhy": {
     "message": "Voir pourquoi"
   },
@@ -304,6 +310,12 @@
   },
   "f_spam": {
     "message": "Envoi en masse d'un expéditeur qu'on n'a pas pu vérifier : probablement du spam"
+  },
+  "f_cold_outreach": {
+    "message": "Démarchage non sollicité d'une personne avec qui vous n'avez jamais échangé (« je suis tombé sur votre… », « répondez simplement oui »)"
+  },
+  "f_gmail_spam": {
+    "message": "Gmail a lui-même classé cet e-mail dans les spams"
   },
   "f_custom_keyword": {
     "message": "Il contient l'un de vos mots-clés d'alerte : $1"

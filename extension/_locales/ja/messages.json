@@ -23,6 +23,12 @@
   "verdict_spam": {
     "message": "迷惑メールの可能性が高い"
   },
+  "tag_spam": {
+    "message": "迷惑メール"
+  },
+  "tag_commercial": {
+    "message": "メルマガ"
+  },
   "seeWhy": {
     "message": "理由を見る"
   },
@@ -304,6 +310,12 @@
   },
   "f_spam": {
     "message": "確認できない送信者からの一斉配信：迷惑メールの可能性が高い"
+  },
+  "f_cold_outreach": {
+    "message": "やり取りしたことのない相手からの一方的な営業メール（「あなたの…を見つけました」「はいと返信するだけ」）"
+  },
+  "f_gmail_spam": {
+    "message": "Gmail 自体がこのメールを迷惑メールに分類しました"
   },
   "f_custom_keyword": {
     "message": "警告キーワードが含まれています：$1"

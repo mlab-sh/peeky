@@ -23,6 +23,12 @@
   "verdict_spam": {
     "message": "可能是垃圾邮件"
   },
+  "tag_spam": {
+    "message": "垃圾邮件"
+  },
+  "tag_commercial": {
+    "message": "新闻通讯"
+  },
   "seeWhy": {
     "message": "查看原因"
   },
@@ -304,6 +310,12 @@
   },
   "f_spam": {
     "message": "来自无法验证的发件人的群发邮件：可能是垃圾邮件"
+  },
+  "f_cold_outreach": {
+    "message": "来自从未联系过的人的主动推销（“偶然看到您的……”“只需回复‘是’”）"
+  },
+  "f_gmail_spam": {
+    "message": "Gmail 已将此邮件归入垃圾邮件"
   },
   "f_custom_keyword": {
     "message": "它包含你的一个警示关键词：$1"

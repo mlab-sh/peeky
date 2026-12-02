@@ -119,6 +119,23 @@ export default {
     '配信停止', '購読解除', '配信解除',
     '退订', '取消订阅',
   ],
+  // Cold sales outreach ("growth hacking" spam). coldStrong: one is enough; the others need a second one.
+  coldStrong: [
+    'just reply yes', 'simply reply yes', 'reply yes', 'reply with yes', 'want them? just reply', 'reply "yes"',
+    'répondez simplement oui', 'répondez oui', 'réponds oui', 'responde sí', 'responda sí', 'antworten sie einfach mit ja',
+    'rispondi sì', 'responda sim', 'antwoord ja', 'odpowiedz tak',
+  ],
+  coldOutreach: [
+    'just reply yes', 'simply reply yes', 'reply yes', 'reply with yes', 'want them? just reply', 'reply "yes"',
+    'répondez simplement oui', 'répondez oui', 'réponds oui', 'responde sí', 'responda sí', 'antworten sie einfach mit ja',
+    'rispondi sì', 'responda sim', 'antwoord ja', 'odpowiedz tak',
+    'came across your', 'stumbled upon your', 'quick call', 'quick chat', '15 minute call', '15-minute call',
+    'hop on a call', 'worth a chat', 'open to a chat', 'are you the right person', 'interested in learning more',
+    'what i do', 'is this something you', 'i noticed a few', 'grow your', 'more customers', 'more users', 'more leads',
+    'je suis tombé sur votre', 'un rapide appel', 'un court échange', 'êtes-vous la bonne personne', 'plus de clients',
+    'me encontré con su', 'una llamada rápida', 'bin auf ihr', 'ein kurzes gespräch', 'mi sono imbattuto', 'una breve chiamata',
+    'me deparei com', 'uma ligação rápida', 'kwam uw', 'een kort gesprek', 'natknąłem się na', 'krótka rozmowa',
+  ],
   // fake invoice / renewal + "call this number" (callback phishing)
   subscription: [
     'your subscription has been renewed', 'auto-renewal', 'has been charged', 'call our support', 'if you did not authorize', 'to cancel', 'toll free', 'call us at',

@@ -72,7 +72,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     if (typeof msg.raw !== 'string') return reply(localize(null, t, settings));
 
     const { sender, context } = await contextFor(msg.raw);
-    const report = analyze(msg.raw, { self: msg.self, context, rules: settings.rules });
+    const report = analyze(msg.raw, { self: msg.self, context: { ...context, gmailSpam: !!msg.spam }, rules: settings.rules });
     if (settings.ai) {
       const ai = await aiOpinion(report.excerpt).catch(() => null);
       const level = settings.rules?.levels?.ai_intent ?? 'warn';

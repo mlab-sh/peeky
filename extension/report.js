@@ -26,6 +26,8 @@ globalThis.peekyReport = function (view) {
     .brand { font-weight: 600; color: var(--c); }
     .sep { width: 1px; height: 14px; background: var(--edge, var(--line)); }
     .title { font-weight: 500; }
+    /* Category, in line with the mailbox provider's own filing (Spam / Newsletter), whatever the verdict. */
+    .tag { font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--edge, var(--line)); border-radius: 999px; padding: 0 8px; line-height: 20px; }
     .led { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); flex: none; }
     /* "Checking…" state: a small LED dot matrix breathing in waves. */
     .matrix { display: grid; grid-template-columns: repeat(3, 4px); gap: 2px; flex: none; }
@@ -60,6 +62,7 @@ globalThis.peekyReport = function (view) {
     top.append(el('span', '', 'led'));
   }
   top.append(el('span', 'Peeky', 'brand'), el('span', '', 'sep'), el('span', view.title, 'title'));
+  if (view.tag) top.append(el('span', view.tag, 'tag'));
   card.append(top);
   if (view.findings.length) {
     const details = el('details');
