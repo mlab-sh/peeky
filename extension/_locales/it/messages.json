@@ -17,6 +17,12 @@
   "verdict_error": {
     "message": "Peeky non è riuscito a controllare questa email"
   },
+  "verdict_commercial": {
+    "message": "Sembra una newsletter o un invio di massa — niente di preoccupante"
+  },
+  "verdict_spam": {
+    "message": "Probabilmente spam"
+  },
   "seeWhy": {
     "message": "Scopri perché"
   },
@@ -28,6 +34,9 @@
   },
   "f_auth_unknown": {
     "message": "Non siamo riusciti a confermare chi ha davvero inviato questa email"
+  },
+  "f_auth_unaligned": {
+    "message": "È stata firmata da $1, non da $2, l'indirizzo mostrato"
   },
   "f_spf_fail": {
     "message": "È stata inviata da un server non autorizzato a scrivere per questo indirizzo"
@@ -242,6 +251,9 @@
   "f_credentials": {
     "message": "Ti chiede di accedere o di confermare dati personali o di pagamento"
   },
+  "f_recipient_in_subject": {
+    "message": "L'oggetto contiene il tuo indirizzo $1: i kit di phishing lo fanno per imitare un avviso sulla tua casella"
+  },
   "f_secrecy": {
     "message": "Chiede discrezione o cerca di impedirti di verificare con altre persone"
   },
@@ -274,6 +286,12 @@
   },
   "f_callback_scam": {
     "message": "Ti chiede di chiamare il $1 per un addebito o un abbonamento: i truffatori rubano così al telefono"
+  },
+  "f_commercial": {
+    "message": "Newsletter o invio di massa (puoi disiscriverti con il suo link)"
+  },
+  "f_spam": {
+    "message": "Invio di massa da un mittente che non abbiamo potuto verificare: probabilmente spam"
   },
   "f_custom_keyword": {
     "message": "Contiene una delle tue parole di allerta: $1"

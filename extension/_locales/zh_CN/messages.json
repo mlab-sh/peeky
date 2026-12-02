@@ -17,6 +17,12 @@
   "verdict_error": {
     "message": "Peeky 无法检查这封邮件"
   },
+  "verdict_commercial": {
+    "message": "这看起来是新闻通讯或群发邮件 — 没有令人担忧之处"
+  },
+  "verdict_spam": {
+    "message": "可能是垃圾邮件"
+  },
   "seeWhy": {
     "message": "查看原因"
   },
@@ -28,6 +34,9 @@
   },
   "f_auth_unknown": {
     "message": "无法确认这封邮件的真实发件人"
+  },
+  "f_auth_unaligned": {
+    "message": "它由 $1 签名，而不是显示的地址 $2"
   },
   "f_spf_fail": {
     "message": "它来自一台无权代表该地址发信的服务器"
@@ -242,6 +251,9 @@
   "f_credentials": {
     "message": "它要求你登录或确认个人或付款信息"
   },
+  "f_recipient_in_subject": {
+    "message": "主题中包含您自己的地址 $1：钓鱼工具包这样做是为了冒充有关您邮箱的通知"
+  },
   "f_secrecy": {
     "message": "它要求保密，或试图阻止你向他人核实"
   },
@@ -274,6 +286,12 @@
   },
   "f_callback_scam": {
     "message": "它要求你就扣款或订阅拨打 $1：骗子以此通过电话行骗"
+  },
+  "f_commercial": {
+    "message": "新闻通讯或群发邮件（可通过其链接退订）"
+  },
+  "f_spam": {
+    "message": "来自无法验证的发件人的群发邮件：可能是垃圾邮件"
   },
   "f_custom_keyword": {
     "message": "它包含你的一个警示关键词：$1"

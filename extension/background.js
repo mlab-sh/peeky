@@ -5,6 +5,7 @@ import { checkingView, getSettings, loadT, localize } from './i18n.js';
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.tabs.create({ url: 'setup.html' });
+  if (reason === 'update') db.clearCache(); // verdicts from the previous version's rules must not linger
 });
 
 // Result cache: emptied when the rules or the AI setting change (list changes empty it in db.js), so a verdict

@@ -5,7 +5,8 @@ import PHRASE_LISTS from './phrases.js';
 
 const DANGEROUS_EXT = /\.(exe|scr|com|pif|bat|cmd|msi|js|jse|vbs|vbe|wsf|hta|jar|ps1|lnk|iso|img|vhdx?|html?|svg|docm|xlsm|pptm)$/i;
 const IP_HOST = /^\d{1,3}(\.\d{1,3}){3}$|^\[/;
-const DOMAIN_IN_TEXT = /\b((?:[a-z0-9-]+\.)+[a-z]{2,})\b/i;
+// File names ("rapport.pdf") and libraries ("Node.js") look like domains: their extension is never taken for a TLD.
+const DOMAIN_IN_TEXT = /\b((?:[a-z0-9-]+\.)+(?!(?:pdf|jpe?g|png|gif|svg|webp|html?|php|aspx?|jsp|js|ts|css|docx?|xlsx?|pptx?|txt|csv|zip|rar|mp[34]|mov|exe)\b)[a-z]{2,})\b/i;
 
 function split(text) {
   const m = /\r?\n\r?\n/.exec(text);
@@ -98,8 +99,12 @@ export function addr(s = '') {
   return { name, email, domain: email.split('@')[1] || '' };
 }
 
-// ponytail: naive "last two labels" — wrong for co.uk / gouv.fr etc. Swap in a Public Suffix List if false positives bite.
-const base = d => (d || '').toLowerCase().replace(/\.$/, '').split('.').slice(-2).join('.');
+// The registrable domain: "last two labels", or three under a known second-level suffix (co.uk, gouv.fr…).
+// ponytail: short suffix list, not the Public Suffix List; add suffixes here as they show up.
+const base = d => {
+  const l = (d || '').toLowerCase().replace(/\.$/, '').split('.');
+  return l.slice(SECOND_LEVEL.has(l.slice(-2).join('.')) ? -3 : -2).join('.');
+};
 
 // Which brand a display name claims to be, if any, and whether the name is only that brand (plus words like
 // "service", "security", "support"). Ambiguous brand names (Orange, Free, Apple…) only count in that strict form,
@@ -111,6 +116,10 @@ export function claimedBrand(text, { allowAmbiguous = true } = {}) {
   const sk = skeleton(text);
   if (!sk) return null;
   const padded = ` ${sk} `, squashed = sk.replace(/ /g, '');
+  // A brand glued inside a word must start where a word starts: "PayPalService", "P.a.y.P.a.l", not "Klaus-Heinz" (shein).
+  const starts = new Set();
+  sk.split(' ').reduce((i, w) => (starts.add(i), i + w.length), 0);
+  const gluedAt = bare => { for (let i = squashed.indexOf(bare); i >= 0; i = squashed.indexOf(bare, i + 1)) if (starts.has(i)) return true; return false; };
   let best = null;
   for (const b of BRANDS) {
     if (b.ambiguous && !allowAmbiguous) continue;
@@ -122,7 +131,7 @@ export function claimedBrand(text, { allowAmbiguous = true } = {}) {
       const bare = n.replace(/ /g, '');
       const hit = !latin
         ? squashed === bare || (bare.length >= 5 && !b.ambiguous && squashed.includes(bare))
-        : asWords || (!b.ambiguous && n.length >= 5 && squashed.includes(bare));
+        : asWords || (!b.ambiguous && n.length >= 5 && gluedAt(bare));
       if (!hit) continue;
       const rest = asWords ? padded.replace(` ${n} `, ' ').trim().split(' ').filter(Boolean) : [];
       const pure = latin ? (asWords ? rest.every(w => SERVICE_WORDS.has(w)) : squashed.length <= n.replace(/ /g, '').length + 12) : true;
@@ -132,7 +141,10 @@ export function claimedBrand(text, { allowAmbiguous = true } = {}) {
   }
   return best;
 }
-export const isOfficial = (brand, domain) => brand.domains.some(d => domain === d || domain.endsWith('.' + d));
+// Subdomains of a brand's free mailbox domain (reply.yahoo.com, mail.yahoo.com) are the brand's own: nobody can get an
+// address there, unlike yahoo.com itself, which is never listed as official.
+const ownFreemailSub = (brand, domain) => [...FREEMAIL].some(f => domain.endsWith('.' + f) && BRAND_NAMES.get(brand).includes(coreLabel(f)));
+export const isOfficial = (brand, domain) => brand.domains.some(d => domain === d || domain.endsWith('.' + d)) || ownFreemailSub(brand, domain);
 
 // ---- Look-alike domains -------------------------------------------------------------------------------------------
 
@@ -176,7 +188,9 @@ export const mixedScripts = host => unicodeHost(host).split('.').some(l => SCRIP
 
 // The label people read as "the name": paypal in paypal.com, barclays in barclays.co.uk.
 const SECOND_LEVEL = new Set(['co.uk', 'org.uk', 'gov.uk', 'ac.uk', 'com.br', 'com.au', 'co.jp', 'ne.jp', 'or.jp', 'com.mx',
-  'co.in', 'com.cn', 'com.tr', 'co.za', 'com.ar', 'gouv.fr', 'co.nz', 'com.sg', 'com.hk', 'nu.com']);
+  'co.in', 'com.cn', 'com.tr', 'co.za', 'com.ar', 'gouv.fr', 'co.nz', 'com.sg', 'com.hk', 'nu.com', 'co.kr', 'com.tw', 'co.il',
+  'gov.br', 'org.br', 'net.br', 'co.at', 'or.at', 'asso.fr', 'com.es', 'com.pl', 'co.id', 'com.my', 'co.th', 'com.vn', 'ac.jp',
+  'go.jp', 'gov.au', 'org.au', 'net.au', 'edu.au']);
 function coreLabel(d) {
   const l = d.split('.');
   if (l.length >= 3 && SECOND_LEVEL.has(l.slice(-2).join('.'))) return l.at(-3);
@@ -244,6 +258,7 @@ function unwrapOnce(url) {
   if (h === 'urldefense.proofpoint.com' && url.pathname.startsWith('/v2/url')) {   // Proofpoint v2: "-3A" escapes, "_" for "/"
     return p.get('u')?.replace(/_/g, '/').replace(/-([0-9A-Fa-f]{2})/g, (_, x) => String.fromCharCode(parseInt(x, 16)));
   }
+  if (h === 'linkprotect.cudasvc.com') return p.get('a'); // Barracuda Link Protection
   if (h === 'urldefense.com') return /\/v3\/__(.+?)__;/.exec(url.pathname + url.search)?.[1]; // Proofpoint v3
   // Google (url?q=), Facebook (l.php?u=), LinkedIn and the many trackers that carry the target in a parameter.
   for (const k of ['url', 'u', 'q', 'target', 'dest', 'destination', 'redirect', 'redirect_url', 'redirect_uri', 'link', 'to', 'goto', 'r', 'l']) {
@@ -266,6 +281,19 @@ export function resolveLink(href) {
 }
 
 const isListed = (set, host) => [...set].some(d => host === d || host.endsWith('.' + d));
+// Click trackers of emailing platforms: the real destination is hidden behind an ID, so "shows X, goes to the tracker"
+// is how every newsletter looks. Only a problem when the sender itself can't be verified.
+const TRACKERS = new Set(['sendgrid.net', 'list-manage.com', 'mailchi.mp', 'mcsv.net', 'rs6.net', 'hubspotlinks.com',
+  'hubspotemail.net', 'hs-sites.com', 'klclick.com', 'klclick1.com', 'klclick2.com', 'klclick3.com', 'klaviyomail.com', 'mjt.lu',
+  'awstrack.me', 'pstmrk.it', 'customeriomail.com', 'mlsend.com', 'mlsend2.com', 'mailerlite.com', 'createsend.com',
+  'createsend1.com', 'cmail19.com', 'cmail20.com', 'mandrillapp.com', 'sparkpostmail.com', 'spgo.io', 'sendibt2.com',
+  'sendibt3.com', 'sendibm1.com', 'sendibm2.com', 'sendibm3.com', 'sp1-brevo.net', 'brevo.com', 'sendinblue.com', 'mailjet.com',
+  'beehiiv.com', 'substack.com', 'convertkit-mail.com', 'convertkit-mail2.com', 'ck.page', 'maillist-manage.com',
+  'maillist-manage.eu', 'zc.vg', 'emarsys.net', 'slgnt.eu', 'actito.be', 'mailgun.org', 'exacttarget.com', 'e2ma.net',
+  'icptrack.com', 'iterable.com', 'linksynergy.com', 'awin1.com', 'doubleclick.net', 'eloqua.com', 'en25.com', 'mktoweb.com',
+  'mkt.com', 'pardot.com', 'salesforce.com', 'acemlna.com', 'acemlnb.com', 'activehosted.com', 'getresponse.com', 'gr8.com',
+  'omnisend.com', 'omnisnippet1.com', 'sailthru.com', 'stackla.com', 'responsys.net', 'rsys2.net', 'rsys5.net', 'bmetrack.com',
+  'splio.com', 'sarbacane.com', 'mailpro.com', 'dmtrk.net', 'lnk.mailmunch.co', 'flodesk.com', 'kit.com']);
 const SHORTENERS = new Set(['bit.ly', 'bitly.com', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'rebrand.ly',
   'cutt.ly', 'shorturl.at', 'rb.gy', 't.ly', 'tiny.cc', 's.id', 'bit.do', 'lnkd.in', 'qrco.de', 'short.io', 'shorte.st',
   'v.gd', 'tr.im', 'x.co', 'soo.gd', 'clck.ru', 'u.to', 'urlz.fr', 'bl.ink', 'tiny.one']);
@@ -385,17 +413,27 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   walk(raw, out);
 
   const from = addr(h.from?.[0]);
+  const subject = decodeWords(h.subject?.[0] || '');
   if (!from.domain) flag('high', 'from_missing');
 
 
   // Authentication-Results: the topmost one is added by the receiving server; lower ones can be forged by the sender.
   const authRaw = h['authentication-results']?.[0] || '';
   const auth = authRaw.toLowerCase();
-  const res = Object.fromEntries(['spf', 'dkim', 'dmarc'].map(k => [k, new RegExp(`\\b${k}=(\\w+)`).exec(auth)?.[1] || null]));
+  // Several DKIM signatures are common (the sender's + the emailing platform's): one valid signature is enough.
+  const results = k => [...auth.matchAll(new RegExp(`\\b${k}=(\\w+)([^;]*)`, 'g'))];
+  const dkims = results('dkim');
+  const res = {
+    spf: results('spf')[0]?.[1] || null,
+    dkim: (dkims.find(m => m[1] === 'pass') || dkims[0])?.[1] || null,
+    dmarc: results('dmarc')[0]?.[1] || null,
+  };
   // Domains that SPF / DKIM actually vouched for, to check they match the visible sender.
-  const dkimDomain = /dkim=pass[^;]*?header\.[id]=@?([\w.-]+)/.exec(auth)?.[1] || null;
+  const sameOrg = d => !!d && !!from.domain && base(d) === base(from.domain);
+  const dkimDomains = dkims.filter(m => m[1] === 'pass').map(m => /header\.[id]=@?([\w.-]+)/.exec(m[2])?.[1]).filter(Boolean);
+  const dkimDomain = dkimDomains.find(sameOrg) || dkimDomains[0] || null;
   const spfDomain = /spf=pass[^;]*?smtp\.mailfrom=(?:[^@;\s]*@)?([\w.-]+)/.exec(auth)?.[1] || null;
-  const aligned = [dkimDomain, spfDomain].some(d => d && from.domain && base(d) === base(from.domain));
+  const aligned = [...dkimDomains, spfDomain].some(sameOrg);
 
   // A message the user sent never went through an incoming mail server, so it carries no Authentication-Results.
   // A forged "from yourself" email does arrive from outside, gets that header, and is judged normally below.
@@ -408,20 +446,47 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   const forwarded = arc === 'pass' && (/\bdmarc=pass/.test(arcOrig) || (/\bspf=pass/.test(arcOrig) && /\bdkim=pass/.test(arcOrig)));
 
   const ownSent = !authRaw && self && from.email === self.toLowerCase();
+  const passedAny = res.spf === 'pass' || res.dkim === 'pass';
+  const officialDomain = !!from.domain && BRANDS.some(b => isOfficial(b, from.domain));
+  // fail = the domain says "not us"; none / softfail / neutral / temperror… = nobody vouches, weaker.
+  const failFlags = level => { for (const k of ['spf', 'dkim']) if (res[k] && res[k] !== 'pass') flag(level ?? (res[k] === 'fail' ? 'high' : 'warn'), `${k}_fail`); };
   if (ownSent) { confirmed = true; flag('info', 'own_message'); }
   else if (forwarded && [res.spf, res.dkim, res.dmarc].some(r => r !== 'pass')) {
     (confirmed = true, flag('ok', 'auth_ok')); flag('info', 'forwarded', forwarder || '?');
+  } else if (res.dmarc === 'pass') {
+    // DMARC needs only one of SPF / DKIM, aligned with the visible domain: a soft SPF or a broken extra signature doesn't matter.
+    (confirmed = true, flag('ok', 'auth_ok'));
+  } else if (res.dmarc === 'fail') {
+    // Nothing vouches at all, or a big brand's domain (their policy is strict, so this is forgery): strong.
+    // Otherwise it's usually a sender whose emailing platform was never set up to sign for their domain.
+    const strong = !passedAny || officialDomain;
+    flag(strong ? 'high' : 'warn', 'dmarc_fail');
+    failFlags(strong ? undefined : 'info');
+  } else if (aligned) {
+    // No DMARC record (Gmail just omits it): SPF or DKIM passed for the sender's own domain, so identity still holds.
+    (confirmed = true, flag('ok', 'auth_ok')); flag('info', 'dmarc_missing');
+  } else if (passedAny) {
+    // Signed, but by someone else (typically the emailing platform): can't vouch for the visible sender.
+    flag(context.seen ? 'info' : 'warn', 'auth_unaligned', dkimDomains[0] || spfDomain || '?', from.domain || '?');
   } else {
-    for (const k of ['spf', 'dkim', 'dmarc']) if (res[k] && res[k] !== 'pass') flag('high', `${k}_fail`);
-    if (!res.spf || !res.dkim) flag('warn', 'auth_unknown');
-    else if (!res.dmarc) {
-      // No DMARC record: Gmail just omits it. If SPF/DKIM passed for the sender's own domain, identity still holds.
-      if (aligned) { (confirmed = true, flag('ok', 'auth_ok')); flag('info', 'dmarc_missing'); } else flag('warn', 'auth_unknown');
-    } else if (res.spf === 'pass' && res.dkim === 'pass' && res.dmarc === 'pass') (confirmed = true, flag('ok', 'auth_ok'));
+    failFlags();
+    if (![res.spf, res.dkim].some(r => r && r !== 'pass')) flag('warn', 'auth_unknown');
   }
   // BIMI: the receiver checked the brand's registered logo. Only trusted from the receiver's own header.
   const bimi = /\bbimi=(\w+)/.exec(auth)?.[1] || null;
   if (bimi === 'pass') flag('ok', 'bimi_ok');
+
+  // Clock and header oddities are misconfigured servers far more often than forgeries: notes once the sender is verified.
+  const tech = confirmed ? 'info' : 'warn';
+  const sameBrand = (a, b) => BRANDS.some(br => isOfficial(br, a) && isOfficial(br, b));
+
+  // Mass mailings (newsletters, ads) announce themselves with List-Unsubscribe / Precedence: bulk, or an "unsubscribe" link.
+  // Discussion lists (Google Groups…) also have List-Unsubscribe but carry List-Post: they're conversations, not mass mail.
+  const unsubIn = s => { const k = ` ${skeleton(s.replace(/<[^>]+>/g, ' '))} `; return PHRASES.unsubscribe.some(p => k.includes(CJK.test(p) ? p : ` ${p} `)); };
+  // Only the headers count for softening: emailing platforms add them, while phishers paste a fake "unsubscribe" link
+  // in the body to look like a newsletter. That link alone only makes unverified mail "spam".
+  const marketing = !h['list-post'] && !!(h['list-unsubscribe'] || /\bbulk\b/i.test(h.precedence?.[0] || '') || h['x-campaign'] || h['x-campaignid'] || h['x-campaign-id']);
+  const unsubLink = !h['list-post'] && out.parts.some(p => p.html && [...p.text.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].some(m => unsubIn(m[1])));
 
   // Delivery route. Received headers are newest first; each server stamps the time after the last ";".
   // The lowest hops can be written by the sender, so contradictions there are themselves a sign of forgery.
@@ -429,7 +494,7 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   const stamp = v => Date.parse(v.replace(/\([^)]*\)/g, ' ').trim());
   const hops = (h.received || []).map(v => ({ raw: v, t: stamp(v.slice(v.lastIndexOf(';') + 1)) }));
   const times = hops.map(x => x.t).filter(t => !Number.isNaN(t));
-  if (times.some((t, i) => i > 0 && t - times[i - 1] > HOUR)) flag('warn', 'received_time');
+  if (times.some((t, i) => i > 0 && t - times[i - 1] > HOUR)) flag(tech, 'received_time');
   const transit = times.length > 1 ? (times[0] - times.at(-1)) / HOUR : 0;
   if (transit > 24) flag('info', 'slow_transit', String(Math.round(transit)));
   const originRaw = hops.at(-1)?.raw || '';
@@ -438,12 +503,12 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
 
   // Date and Message-ID: real mail software always sets both.
   const date = h.date?.[0] || null;
-  if (!date) flag('warn', 'date_missing');
-  else if (times.length && stamp(date) - times[0] > HOUR / 4) flag('warn', 'date_future');
+  if (!date) flag(tech, 'date_missing');
+  else if (times.length && stamp(date) - times[0] > HOUR / 4) flag(tech, 'date_future');
   const msgId = h['message-id']?.[0] || '';
   const msgIdDomain = /@([\w.-]+)>?\s*$/.exec(msgId)?.[1]?.toLowerCase() || null;
   // Gmail invents a "...@mx.google.com" ID when the sender didn't provide one.
-  if (!ownSent && (!msgIdDomain || msgIdDomain.endsWith('mx.google.com'))) flag('warn', 'msgid_missing');
+  if (!ownSent && (!msgIdDomain || msgIdDomain.endsWith('mx.google.com'))) flag(tech, 'msgid_missing');
 
   // Sending software.
   const mailer = (h['x-mailer']?.[0] || h['user-agent']?.[0] || '').slice(0, 80);
@@ -458,7 +523,8 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
     if (isOfficial(claim.brand, from.domain)) flag('ok', 'brand_ok', claim.brand.brand);
     // Softer when the brand is only mentioned ("Les offres Amazon du jour") or the sender has a verified logo (BIMI:
     // a registered trademark owner our list may simply not know yet).
-    else flag(claim.pure && bimi !== 'pass' ? 'high' : 'warn', 'brand_spoof', claim.brand.brand, from.domain);
+    // A verified newsletter that merely mentions the brand ("Les offres Amazon du jour") is just a note.
+    else flag(claim.pure && bimi !== 'pass' ? 'high' : confirmed && marketing ? 'info' : 'warn', 'brand_spoof', claim.brand.brand, from.domain);
   }
 
   // What the email talks about: a typo or "brand + trap word" domain is only reported when the email mentions that brand.
@@ -473,6 +539,10 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   if (!fromFake && mixedScripts(from.domain)) flag('warn', 'from_lookalike', unicodeHost(from.domain));
   if (fromFake && fromFake.brand !== claim?.brand) flag('high', 'sender_lookalike', from.domain, fromFake.real);
   const rtEarly = addr(h['reply-to']?.[0]);
+  // A brand in the Reply-To's name ("Wells Fargo Online" <x@random.eu>): replies go to an impostor, even when the
+  // email itself really comes from Google Drive, PayPal or DocuSign (their sharing / invoicing features are abused).
+  const rtClaim = rtEarly.domain && claimedBrand(rtEarly.name);
+  if (rtClaim && rtClaim.brand !== claim?.brand && !isOfficial(rtClaim.brand, rtEarly.domain)) flag(rtClaim.pure ? 'high' : 'warn', 'brand_spoof', rtClaim.brand.brand, rtEarly.domain);
   const rtFake = rtEarly.domain !== from.domain && imitation(rtEarly.domain);
   if (rtFake) flag('high', 'sender_lookalike', rtEarly.domain, rtFake.real);
 
@@ -505,16 +575,22 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   const soft = known ? 'info' : 'warn';
 
   const nameEmail = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(from.name)?.[0]?.toLowerCase();
-  if (nameEmail && nameEmail !== from.email) flag('high', 'display_spoof', nameEmail, from.email);
+  // "news@shop.com" <info@shop.com> is just sloppy; the trick is a name showing another organization's address.
+  if (nameEmail && nameEmail !== from.email && !sameOrg(nameEmail.split('@')[1])) flag('high', 'display_spoof', nameEmail, from.email);
 
   const rp = addr(h['return-path']?.[0]);
-  if (rp.domain && from.domain && base(rp.domain) !== base(from.domain)) flag('warn', 'return_path', rp.domain, from.domain);
+  // Emailing platforms always use their own bounce address: only worth a note, and nothing once DMARC vouched for the sender.
+  if (!confirmed && rp.domain && from.domain && base(rp.domain) !== base(from.domain)) flag('info', 'return_path', rp.domain, from.domain);
 
   const rt = addr(h['reply-to']?.[0]);
-  if (rt.domain && from.domain && base(rt.domain) !== base(from.domain)) flag('warn', 'reply_to', rt.email);
+  // Replies going to a support desk or a sister domain are normal for a verified sender; to a free mailbox they're the classic diversion.
+  if (rt.domain && from.domain && base(rt.domain) !== base(from.domain) && !sameBrand(rt.domain, from.domain)) {
+    flag((!confirmed && !marketing) || (FREEMAIL.has(rt.domain) && !FREEMAIL.has(from.domain)) ? 'warn' : 'info', 'reply_to', rt.email);
+  }
 
   // Credential context: talk of logging in / verifying, or of a known brand. Free-hosting links only become an alert then.
-  const credContext = CRED_WORDS.some(w => about.includes(` ${w} `)) || BRANDS.some(mentions);
+  // Ambiguous brand names (Orange, Free, Apple…) are ordinary words: they don't make an email "about a brand".
+  const credContext = CRED_WORDS.some(w => about.includes(` ${w} `)) || BRANDS.some(b => !b.ambiguous && mentions(b));
 
   const links = [];
   const risky = []; // links worth a warning page when clicked: { href, host, findings }
@@ -530,11 +606,16 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
     if (linkFake) flag('high', 'link_brand_lookalike', unicodeHost(host), linkFake.real);
     else if (mixedScripts(host)) flag('warn', 'link_lookalike', unicodeHost(host));
     const shown = DOMAIN_IN_TEXT.exec(inner.replace(/<[^>]+>/g, ' '))?.[1];
-    if (shown && base(shown) !== base(host)) flag('high', 'link_mismatch', shown, host);
+    if (shown && base(shown) !== base(host) && !sameBrand(shown, host)) {
+      // Through an emailing platform's click tracker or the sender's own domain: normal for a verified sender,
+      // and only a note in unverified mass mail (already called spam: no need to pile alerts on its plumbing).
+      const tracked = isListed(TRACKERS, host) || (confirmed && sameOrg(host));
+      if (!(tracked && confirmed)) flag(!tracked ? 'high' : marketing ? 'info' : 'warn', 'link_mismatch', shown, host);
+    }
     if (isListed(SHORTENERS, host)) flag('info', 'link_shortener', host);
     const free = freeHost(url);
     if (free) {
-      const risky = ALWAYS_RISKY.test(host) || credContext || CRED_WORDS.some(w => ` ${skeleton(inner + ' ' + url.pathname)} `.includes(` ${w} `));
+      const risky = ALWAYS_RISKY.test(host) || !(confirmed && marketing) && (credContext || CRED_WORDS.some(w => ` ${skeleton(inner + ' ' + url.pathname)} `.includes(` ${w} `)));
       flag(risky ? 'warn' : 'info', 'link_free_host', free);
     }
     if (links.length < 30 && !links.some(l => l.host === host && l.shown === shown)) links.push({ shown: shown || null, host, via });
@@ -549,9 +630,23 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   // ---- Content ----
   const hits = list => list.filter(p => CJK.test(p) ? about.includes(p) : about.includes(` ${p} `));
   const urgency = hits(PHRASES.urgency), secrecy = hits(PHRASES.secrecy);
-  if (urgency.length) flag(soft, 'urgency');
-  if (hits(PHRASES.threat).length) flag(soft, 'threat');
-  if (hits(PHRASES.credentials).length) flag(soft, 'credentials');
+  // Ads live on "last chance", responsive templates hide whole blocks, promos are often one big picture:
+  // in mass mailings those are notes. Threats, credential requests and the rest keep their level.
+  const promo = marketing ? 'info' : soft;
+  if (urgency.length) flag(promo, 'urgency');
+  // News and newsletters quote "legal action" in headlines: in mass mail a threat only counts next to a credentials request.
+  const credentials = hits(PHRASES.credentials).length;
+  if (hits(PHRASES.threat).length) flag(marketing && !credentials ? 'info' : soft, 'threat');
+  // Webmail lures: always in the subject; in the body only outside newsletters (tech news talks about passwords too).
+  const subjectKey = ` ${skeleton(subject)} `;
+  const lure = PHRASES.mailboxLure.some(p => subjectKey.includes(CJK.test(p) ? p : ` ${p} `)) || (!marketing && hits(PHRASES.mailboxLure).length);
+  if (credentials || lure) flag(soft, 'credentials');
+  // "Your jose@monkey.org storage is full", "(monkey.org) password expiry": phishing kits put the victim's address or
+  // domain in the subject. Real notices about your account come from your own organization or the service itself.
+  const selfAddr = self.toLowerCase();
+  const subj = subject.toLowerCase();
+  if (selfAddr && !ownSent && !sameOrg(selfDomain) && !officialDomain
+    && (subj.includes(selfAddr) || (!FREEMAIL.has(selfDomain) && subj.includes(selfDomain)))) flag(soft, 'recipient_in_subject', selfAddr);
   if (secrecy.length) flag(soft, 'secrecy');
   // Bank details change: the heart of invoice / CEO fraud. Stays an alert even for known senders: it usually
   // comes from a real but hacked mailbox. With a valid IBAN in the email it's a strong alert.
@@ -580,15 +675,15 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   for (const p of out.parts.filter(p => p.html)) {
     for (const m of p.text.matchAll(HIDDEN_BLOCK)) hidden += m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
   }
-  if (hidden >= (rules.hiddenTextMin ?? 200)) flag('warn', 'hidden_text');
-  // Fake reply: "RE:" with none of the headers a real reply carries.
-  const subject = decodeWords(h.subject?.[0] || '');
-  if (!ownSent && /^\s*(re|tr|fw|fwd|aw|wg|rv|sv|vs|odp|antw|r)\s*:/i.test(subject) && !h['in-reply-to'] && !h.references && !h['thread-index']) {
+  if (hidden >= (rules.hiddenTextMin ?? 200)) flag(marketing ? 'info' : 'warn', 'hidden_text');
+  // Fake reply: "RE:" with none of the headers a real reply carries. Forwards (Fwd:, TR:, WG:…) never carry them,
+  // and discussion lists (List-Id) often strip them: not checked.
+  if (!ownSent && /^\s*(re|aw|sv|vs|odp|antw|r)\s*:/i.test(subject) && !h['in-reply-to'] && !h.references && !h['thread-index'] && !h['list-id']) {
     flag(soft, 'fake_reply');
   }
   // An email that is just a picture: nothing for filters (or the user) to read.
   if (out.parts.some(p => p.html && /<img\b/i.test(p.text)) && text.replace(/\s+/g, ' ').trim().length < (rules.imageOnlyMax ?? 30)) {
-    flag(soft, 'image_only');
+    flag(promo, 'image_only');
   }
   // Callback phishing: fake renewal / charge + a phone number to call, and (almost) no links.
   const phone = [...text.matchAll(/(?:\+|\b)\d[\d\s().-]{7,}\d\b/g)].map(m => m[0].trim()).find(p => { const d = p.replace(/\D/g, '').length; return d >= 9 && d <= 15; });
@@ -616,6 +711,10 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
     if (DANGEROUS_EXT.test(name)) flag('high', 'attachment', name);
   }
 
+  // Mass mailing: from a verified sender it's a newsletter / ad, from an unverifiable one it's spam.
+  const kind = confirmed ? (marketing && flag('info', 'commercial') ? 'commercial' : null)
+    : (marketing || unsubLink) && flag('warn', 'spam') ? 'spam' : null;
+
   // A verified sender the user trusts: everything becomes a note, except what stays dangerous even from a real
   // (possibly hacked) account.
   if (trustedConfirmed) for (const f of findings) if ((f.level === 'warn' || f.level === 'high') && !KEEP_FOR_TRUSTED.has(f.code)) f.level = 'info';
@@ -633,5 +732,5 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   };
   // excerpt: what the optional local AI reads (never leaves the computer either).
   const excerpt = `From: ${from.name} <${from.email}>\nSubject: ${subject}\n\n${text.replace(/\s+/g, ' ').slice(0, 2500)}`;
-  return { verdict, score, findings, details, riskyLinks, excerpt, from: from.email, subject };
+  return { verdict, score, kind, findings, details, riskyLinks, excerpt, from: from.email, subject };
 }

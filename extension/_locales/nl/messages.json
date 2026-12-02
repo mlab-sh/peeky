@@ -17,6 +17,12 @@
   "verdict_error": {
     "message": "Peeky kon deze e-mail niet controleren"
   },
+  "verdict_commercial": {
+    "message": "Dit lijkt een nieuwsbrief of massamail — niets verontrustends"
+  },
+  "verdict_spam": {
+    "message": "Waarschijnlijk spam"
+  },
   "seeWhy": {
     "message": "Waarom?"
   },
@@ -28,6 +34,9 @@
   },
   "f_auth_unknown": {
     "message": "We konden niet bevestigen wie deze e-mail echt heeft verstuurd"
+  },
+  "f_auth_unaligned": {
+    "message": "Hij is ondertekend door $1, niet door $2, het getoonde adres"
   },
   "f_spf_fail": {
     "message": "Hij is verstuurd vanaf een server die niet namens dit adres mag versturen"
@@ -242,6 +251,9 @@
   "f_credentials": {
     "message": "Hij vraagt je in te loggen of persoonlijke of betaalgegevens te bevestigen"
   },
+  "f_recipient_in_subject": {
+    "message": "Het onderwerp bevat uw eigen adres $1: phishingkits doen dat om een melding over uw mailbox na te bootsen"
+  },
   "f_secrecy": {
     "message": "Hij vraagt om geheimhouding of probeert te voorkomen dat je het bij anderen nagaat"
   },
@@ -274,6 +286,12 @@
   },
   "f_callback_scam": {
     "message": "Hij vraagt je $1 te bellen over een afschrijving of abonnement: zo stelen oplichters via de telefoon"
+  },
+  "f_commercial": {
+    "message": "Nieuwsbrief of massamail (u kunt zich afmelden via de link)"
+  },
+  "f_spam": {
+    "message": "Massamail van een afzender die we niet konden verifiëren: waarschijnlijk spam"
   },
   "f_custom_keyword": {
     "message": "Hij bevat een van je waarschuwingswoorden: $1"

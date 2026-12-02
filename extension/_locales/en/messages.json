@@ -17,6 +17,12 @@
   "verdict_error": {
     "message": "Peeky couldn't check this email"
   },
+  "verdict_commercial": {
+    "message": "This looks like a newsletter or mass mailing — nothing worrying"
+  },
+  "verdict_spam": {
+    "message": "Probably spam"
+  },
   "seeWhy": {
     "message": "See why"
   },
@@ -28,6 +34,9 @@
   },
   "f_auth_unknown": {
     "message": "We couldn't confirm who really sent this email"
+  },
+  "f_auth_unaligned": {
+    "message": "It was signed by $1, not by $2, the address shown"
   },
   "f_spf_fail": {
     "message": "It was sent from a server that isn't allowed to send for this address"
@@ -242,6 +251,9 @@
   "f_credentials": {
     "message": "It asks you to log in or confirm personal or payment details"
   },
+  "f_recipient_in_subject": {
+    "message": "The subject contains your own address $1: phishing kits do that to look like a notice about your mailbox"
+  },
   "f_secrecy": {
     "message": "It asks for discretion or tries to keep you from checking with others"
   },
@@ -274,6 +286,12 @@
   },
   "f_callback_scam": {
     "message": "It asks you to call $1 about a charge or subscription: scammers use this to steal by phone"
+  },
+  "f_commercial": {
+    "message": "Newsletter or mass mailing (you can unsubscribe with its link)"
+  },
+  "f_spam": {
+    "message": "Mass mailing from a sender we couldn't verify: probably spam"
   },
   "f_custom_keyword": {
     "message": "It contains one of your alert keywords: $1"

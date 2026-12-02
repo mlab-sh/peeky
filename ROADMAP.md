@@ -13,7 +13,9 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 - ✅ Dépôt manuel d'un `.eml` ; P1 ajouter `.msg` (format Outlook)
 
 ## 2. Authentification et en-têtes
-- ✅ SPF / DKIM / DMARC (en-tête du serveur de réception) + alignement avec le domaine affiché
+- ✅ SPF / DKIM / DMARC (en-tête du serveur de réception) + alignement avec le domaine affiché. DMARC pass suffit (un SPF softfail ou une 2e signature cassée ne comptent plus) ; signé seulement par la plateforme d'envoi = alerte simple, note si l'expéditeur est déjà connu ; DMARC fail fort seulement si rien ne passe ou si c'est le domaine officiel d'une marque
+- ✅ Expéditeur vérifié : horloge décalée, Date / Message-ID absents, Return-Path de la plateforme d'envoi, Reply-To vers un service d'assistance = notes ; Reply-To vers une messagerie gratuite = alerte
+- ✅ Liens via les traceurs de clic des plateformes (Mailchimp, Sendgrid, Brevo, Klaviyo, HubSpot…) ou le domaine de l'expéditeur : pas d'alerte si l'expéditeur est vérifié ; noms de fichiers (« rapport.pdf ») plus pris pour des domaines ; deux domaines officiels d'une même marque (amazon.fr → amazon.com) acceptés
 - ✅ Chaîne ARC (mails transférés / listes de diffusion qui cassent DKIM), via le `arc=pass` du serveur de réception
 - ✅ BIMI : logo de marque vérifié = signal positif (si le serveur de réception l'indique)
 - ✅ Chaîne `Received` : horodatages impossibles, transit > 24 h ; nombre de sauts et serveur d'origine en mode expert
@@ -29,8 +31,10 @@ Légende : ✅ fait · **P0** indispensable avant publication · **P1** forte va
 - P1 Coche bleue BIMI de Gmail lue dans la page comme confirmation positive
 - P1 Plus de marques : tirer la liste des cibles de phishing d'OpenPhish / PhishTank, et les domaines secondaires des journaux de certificats (crt.sh)
 - ✅ **Domaines sosies** (expéditeur, Reply-To, liens) : lettres trompeuses / punycode et domaine officiel en sous-domaine → toujours ; fautes de frappe et marque + mot piège → seulement si le mail parle de la marque ; jamais de faute de frappe sur les noms courts ou courants ; domaines accentués légitimes (bücher.de) ignorés, alerte générique seulement si un domaine mélange les alphabets
-- P0 Messagerie gratuite (gmail, outlook.com…) qui se fait passer pour une entreprise ou une administration
+- P0 Messagerie gratuite (gmail, outlook.com…) qui se fait passer pour une entreprise ou une administration — vu dans le corpus 2024 : « PayPal Billing Service » depuis gmail.com, « Monkey DocuSign® » depuis hotmail.com
 - P0 **Fraude au président / BEC** : nom d'un collègue ou du dirigeant, envoyé depuis l'extérieur
+- ✅ Adresse ou domaine du destinataire dans l'objet (« Your jose@monkey.org storage… ») ; marque dans le nom du Reply-To (partages Google Drive détournés)
+- P1 Nom de l'organisation du destinataire dans l'objet ou le nom d'expéditeur (« Monkey Payroll Report », monkey-hr@xserver.jp) — risque de faux positifs avec les partenaires, à doser
 - P1 Premier contact : jamais reçu de mail de cet expéditeur (historique local, rien n'est envoyé)
 - P1 `Reply-To` vers une messagerie gratuite
 - P1 🌐 Âge du domaine (RDAP) : domaine créé il y a moins de 30 jours = très suspect
@@ -70,6 +74,7 @@ Principe : le contenu seul fait rarement un verdict. Urgence, menaces, demande d
 - ✅ Texte invisible : caractères de largeur nulle qui cassent un nom de marque (fort), gros blocs cachés (seuil réglable, le « preheader » des newsletters ne déclenche pas)
 - ✅ Faux « RE: » sans en-têtes de réponse, mail en image seule (seuil réglable), faux support à rappeler (téléphone + renouvellement / prélèvement, sans lien)
 - ✅ **IA locale** (Gemini Nano intégré à Chrome, option) : classe l'intention (vol d'identifiants, fraude au paiement, chantage, malware, arnaque) ; ne peut qu'ajouter une alerte, jamais blanchir un mail ; message traduit, pas de texte libre
+- ✅ **Mails commerciaux** : newsletter / pub reconnue (List-Unsubscribe, Precedence: bulk, lien « se désabonner » en 10 langues ; les listes de discussion avec List-Post n'en sont pas). Expéditeur vérifié = titre « Newsletter ou envoi commercial », sinon « Probablement du spam ». Dans un envoi en masse, urgence / texte caché / mail en image = notes
 - P2 Langue du mail incohérente avec l'expéditeur
 
 ## 7. Contexte personnel (tout en local, IndexedDB)
@@ -80,7 +85,7 @@ Principe : le contenu seul fait rarement un verdict. Urgence, menaces, demande d
 - ✅ Page Paramètres : niveau de chaque vérification (désactivé / note / alerte / forte), seuils, listes, expéditeurs connus (faire confiance / bloquer / oublier), IA, export / import / réinitialisation
 
 ## 8. Protection active
-- P0 **Avertissement au clic** : intercepter les clics sur un lien à risque dans Gmail et afficher une page d'avertissement
+- ✅ **Avertissement au clic** : clics sur un lien à risque dans Gmail interceptés, page d'avertissement
 - P1 Badges dans la liste de la boîte de réception (avant même d'ouvrir le mail)
 - P1 Bouton « Signaler » : vers Gmail (Signaler comme hameçonnage), Signal-Spam (FR), PHAROS, Microsoft, APWG
 - P2 Alerte si l'utilisateur tape son mot de passe sur un site ouvert depuis un mail suspect (demande l'accès à tous les sites : permission lourde)
@@ -98,6 +103,8 @@ Principe : le contenu seul fait rarement un verdict. Urgence, menaces, demande d
 - P2 Déploiement MDM / Google Admin / Intune
 
 ## 11. Qualité et publication
+- ✅ `npm run corpus -- export.mbox` : passe une boîte réelle (export Google Takeout) en local et liste tout ce qui n'est pas « ok » ; `--verified` simule un DMARC valide (vieux corpus), `--self=adresse` active les règles liées au destinataire.
+  Mesure actuelle (SpamAssassin ham 2002–2003 en mode vérifié / phishing Nazario 2024) : 1 397 / 1 400 et 228 / 250 mails légitimes « ok » (avant : 0) ; 95 / 403 phishings jugés « ok » (avant : 56, mais dont une bonne partie attrapée par erreur, via « DMARC absent = échec » et « fichier.pdf = domaine »)
 - P0 Corpus de test : vrais phishings (corpus Nazario, PhishTank) et vrais mails légitimes (SpamAssassin ham, newsletters) pour mesurer les faux positifs à chaque version
 - P0 Intégration continue (tests à chaque commit), fuzzing du parseur, performance sur les gros mails
 - P0 Politique de confidentialité, captures pour les stores, publication Chrome Web Store / Firefox Add-ons / Edge Add-ons

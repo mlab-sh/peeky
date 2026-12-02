@@ -17,6 +17,12 @@
   "verdict_error": {
     "message": "Peeky n'a pas pu vérifier cet e-mail"
   },
+  "verdict_commercial": {
+    "message": "Newsletter ou envoi commercial — rien d'inquiétant"
+  },
+  "verdict_spam": {
+    "message": "Probablement du spam"
+  },
   "seeWhy": {
     "message": "Voir pourquoi"
   },
@@ -28,6 +34,9 @@
   },
   "f_auth_unknown": {
     "message": "Impossible de confirmer qui a vraiment envoyé cet e-mail"
+  },
+  "f_auth_unaligned": {
+    "message": "Il a été signé par $1, et non par $2, l'adresse affichée"
   },
   "f_spf_fail": {
     "message": "Il a été envoyé depuis un serveur qui n'a pas le droit d'écrire au nom de cette adresse"
@@ -242,6 +251,9 @@
   "f_credentials": {
     "message": "Il vous demande de vous connecter ou de confirmer des informations personnelles ou bancaires"
   },
+  "f_recipient_in_subject": {
+    "message": "L'objet contient votre propre adresse $1 : les kits de phishing font ça pour imiter un avis sur votre messagerie"
+  },
   "f_secrecy": {
     "message": "Il demande de la discrétion ou cherche à vous empêcher de vérifier auprès d'autres personnes"
   },
@@ -274,6 +286,12 @@
   },
   "f_callback_scam": {
     "message": "Il vous demande d'appeler le $1 à propos d'un prélèvement ou d'un abonnement : les escrocs volent ainsi par téléphone"
+  },
+  "f_commercial": {
+    "message": "Newsletter ou envoi en masse (vous pouvez vous désabonner avec son lien)"
+  },
+  "f_spam": {
+    "message": "Envoi en masse d'un expéditeur qu'on n'a pas pu vérifier : probablement du spam"
   },
   "f_custom_keyword": {
     "message": "Il contient l'un de vos mots-clés d'alerte : $1"

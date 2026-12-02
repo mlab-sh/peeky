@@ -268,4 +268,73 @@ assert.equal(brandOf('リトルマーメイド <info@little-mermaid.jp>'), 'none
 assert.equal(brandOf('アクサンス <a@example.jp>'), 'none');
 assert.equal(brandOf('マイクロソフト サポート <support@ms-help.jp>'), 'brand_spoof:high:Microsoft|ms-help.jp');
 assert.equal(brandOf('アクサ <info@axa-hoken.jp>'), 'brand_spoof:high:AXA|axa-hoken.jp');
+// ---- Legit mail must stay quiet: newsletters, emailing platforms, odd but honest server setups ----
+const legit = ({ auth, from = 'Ma Boutique <news@boutique.fr>', headers = [], subject = 'Nos offres', html = '<p>Bonjour</p>' }, opts = {}) => analyze([
+  `Authentication-Results: mx.google.com; ${auth}`, `From: ${from}`, `Subject: ${subject}`, 'Date: Thu, 27 Nov 2026 07:56:00 -0800',
+  'Message-ID: <n1@boutique.fr>', ...headers, 'Content-Type: text/html; charset=utf-8', '', html].join('\r\n'), opts);
+const MC_AUTH = 'dkim=pass header.i=@boutique.fr; dkim=pass header.i=@mcsv.net; spf=pass smtp.mailfrom=bounce-mc@mail181.mcsv.net; dmarc=pass header.from=boutique.fr';
+const NEWS = ['Return-Path: <bounce-mc.us5_1.2-x=y@mail181.mcsv.net>', 'List-Unsubscribe: <https://boutique.us5.list-manage.com/unsubscribe?u=1>, <mailto:u@mcsv.net>',
+  'Reply-To: Service client <aide@boutique-support.zendesk.com>'];
+const newsletter = legit({ auth: MC_AUTH, headers: NEWS, html: [
+  '<div style="display:none;font-size:0px">' + 'Version mobile de nos offres de la semaine, livraison offerte. '.repeat(6) + '</div>',
+  '<a href="https://boutique.us5.list-manage.com/track/click?u=1&amp;id=2">www.boutique.fr</a>',
+  '<p>Dernière chance : -50 % sur tout, valable sous 24 heures seulement !</p>', '<a href="https://www.amazon.com/dp/123">amazon.fr</a>',
+  '<a href="https://boutique.fr/files/catalogue.pdf">catalogue-2026.pdf</a>',
+  '<a href="https://forms.gle/abc">Répondez à notre sondage sur votre compte</a>',
+  '<a href="https://boutique.us5.list-manage.com/unsubscribe?u=1">Se désabonner</a>'].join('') }, { context: { seen: null } });
+assert.equal(newsletter.verdict, 'ok', codes(newsletter)); assert.equal(newsletter.kind, 'commercial');
+assert.equal(localize(newsletter, t, {}).title, en.verdict_commercial.message);
+assert.ok(!newsletter.findings.some(f => ['link_mismatch', 'return_path', 'spf_fail', 'dkim_fail'].includes(f.code)), codes(newsletter));
+// Brand only mentioned by a verified newsletter
+assert.equal(lvl(legit({ auth: MC_AUTH.replace(/boutique\.fr/g, 'dealabs.com'), from: 'Les offres Amazon du jour <deals@dealabs.com>', headers: NEWS }), 'brand_spoof'), 'info');
+// One broken signature or a soft SPF don't matter once DMARC passes; DKIM alone + DMARC is enough
+assert.equal(codes(legit({ auth: 'dkim=fail header.i=@sendgrid.info; dkim=pass header.i=@boutique.fr; spf=softfail smtp.mailfrom=x@sendgrid.net; dmarc=pass header.from=boutique.fr' })), 'auth_ok');
+assert.equal(codes(legit({ auth: 'dkim=pass header.i=@boutique.fr; dmarc=pass header.from=boutique.fr' })), 'auth_ok');
+assert.equal(codes(legit({ auth: 'spf=pass smtp.mailfrom=x@boutique.fr; dkim=none' })), 'auth_ok,dmarc_missing');
+// Verified sender with a skewed clock and no Message-ID: notes only
+const skewed = legit({ auth: MC_AUTH, headers: [rcv('mx.boutique.fr', 'Thu, 27 Nov 2026 08:00:00 +0000'), rcv('srv.boutique.fr', 'Thu, 27 Nov 2026 12:00:00 +0000')] });
+assert.equal(skewed.verdict, 'ok', codes(skewed)); assert.equal(lvl(skewed, 'received_time'), 'info');
+// Reply-To: a help desk is fine for a verified sender, a free mailbox is not
+assert.equal(lvl(legit({ auth: MC_AUTH, headers: ['Reply-To: aide@boutique.zendesk.com'] }), 'reply_to'), 'info');
+assert.equal(lvl(legit({ auth: MC_AUTH, headers: ['Reply-To: compta.boutique@gmail.com'] }), 'reply_to'), 'warn');
+// Discussion lists are not "commercial"
+assert.equal(legit({ auth: MC_AUTH, headers: ['List-Unsubscribe: <mailto:u@googlegroups.com>', 'List-Post: <mailto:g@googlegroups.com>'] }).kind, null);
+// Newsletter signed only by the platform (domain never set up): unverifiable mass mail = spam, not danger
+const unaligned = legit({ auth: 'dkim=pass header.i=@mcsv.net; spf=pass smtp.mailfrom=b@mcsv.net; dmarc=fail (p=NONE) header.from=boutique.fr', headers: NEWS,
+  html: '<a href="https://boutique.us5.list-manage.com/track/click?u=1">www.boutique.fr</a><p>Dernière chance sous 24 heures</p>' });
+assert.equal(unaligned.verdict, 'suspect', codes(unaligned)); assert.equal(unaligned.kind, 'spam');
+assert.equal(localize(unaligned, t, {}).title, en.verdict_spam.message);
+assert.equal(lvl(unaligned, 'link_mismatch'), 'info');
+assert.equal(lvl(legit({ auth: 'spf=none; dkim=none', html: '<a href="https://u1.ct.sendgrid.net/ls/click?upn=x">www.boutique.fr</a>' }), 'link_mismatch'), 'warn');
+assert.equal(lvl(legit({ auth: 'dkim=pass header.i=@mcsv.net; spf=pass smtp.mailfrom=b@mcsv.net' }, { context: { seen: {} } }), 'auth_unaligned'), 'info');
+// ...but scams sent through the same platforms still get caught
+const viaPlatform = legit({ auth: MC_AUTH.replace(/boutique\.fr/g, 'pp-alerts.com'), from: 'PayPal <service@pp-alerts.com>', headers: NEWS,
+  html: '<p>Vérifiez votre compte</p><a href="https://u1.ct.sendgrid.net/ls/click?upn=x">www.paypal.com</a>' });
+assert.equal(viaPlatform.verdict, 'danger', codes(viaPlatform));
+assert.equal(legit({ auth: 'spf=pass smtp.mailfrom=x@evil.ru; dkim=pass header.i=@evil.ru; dmarc=fail header.from=paypal.com', from: 'PayPal <service@paypal.com>' }).verdict, 'danger');
+// Found on the SpamAssassin ham corpus: sloppy but honest mail
+assert.equal(lvl(legit({ auth: MC_AUTH, from: '"David&Tom@boutique.fr" <subscriber@boutique.fr>' }), 'display_spoof'), 'none'); // same organization
+assert.equal(brandOf('Klaus-Heinz Weber <k.heinz@onlinehome.de>'), 'none'); // "shein" glued inside a name
+assert.equal(brandOf('Yahoo!News <refertofriend@reply.yahoo.com>'), 'brand_ok:ok:Yahoo'); // the brand's own subdomain
+assert.equal(brandOf('Yahoo Security <alert@yahoo.com>'), 'brand_spoof:high:Yahoo|yahoo.com'); // anyone can get a yahoo.com address
+assert.equal(lvl(mail({ subject: 'Fwd: le devis' }), 'fake_reply'), 'none'); // forwards never carry reply headers
+assert.equal(lvl(mail({ subject: 'Re: [ILUG] Debian', headers: [AUTH_OK, 'List-Id: <ilug.linux.ie>'] }), 'fake_reply'), 'none');
+assert.equal(lvl(mail({ body: 'This e-mail is strictly confidential and intended for the addressee only.' }), 'secrecy'), 'none'); // disclaimer
+assert.equal(lvl(legit({ auth: MC_AUTH, headers: NEWS, html: '<p>Broadband: legal action looming</p>' }), 'threat'), 'info'); // news headline
+// Found on the 2024 phishing corpus
+assert.equal(lvl(legit({ auth: MC_AUTH, subject: 'Your me@monkey.org storage is close to exceeding' }, { self: 'me@monkey.org' }), 'recipient_in_subject'), 'warn');
+assert.equal(lvl(legit({ auth: MC_AUTH, subject: 'Votre commande' }, { self: 'me@monkey.org' }), 'recipient_in_subject'), 'none');
+assert.equal(lvl(legit({ auth: MC_AUTH, subject: 'ACTION REQUIRED: Your webmail password is set to expire today' }), 'credentials'), 'warn');
+const drive = legit({ auth: 'dkim=pass header.i=@google.com; spf=pass smtp.mailfrom=x@doclist.bounces.google.com; dmarc=pass header.from=google.com',
+  from: 'Google Drive <drive-shares-dm-noreply@google.com>', subject: 'Item shared with you: "Fraudulent Access Detected - Confirm Immediately.pdf"',
+  headers: ['Reply-To: =?UTF-8?B?V9C1bGxzZtCwcmdvIELQsG5rIE9ubGluZS4uLg==?= <x@accesstask.helppsask.eu>'] });
+assert.equal(lvl(drive, 'brand_spoof'), 'high'); assert.equal(lvl(drive, 'credentials'), 'warn'); assert.notEqual(drive.verdict, 'ok');
+// A fake "unsubscribe" link doesn't make a verified phishing a newsletter
+assert.equal(legit({ auth: MC_AUTH, html: '<a href="https://x.example/u">Unsubscribe</a>' }).kind, null);
+assert.equal(legit({ auth: 'spf=none; dkim=none', html: '<a href="https://x.example/u">Unsubscribe</a>' }).kind, 'spam');
+assert.equal(linkFindings('<a href="https://linkprotect.cudasvc.com/url?a=https%3a%2f%2fpaypa1.com%2flogin&amp;c=E">www.paypal.com</a>'), 'link_brand_lookalike:high,link_mismatch:high');
+for (const lang of Object.keys(LANGS)) {
+  const msgs = JSON.parse(readFileSync(`extension/_locales/${lang}/messages.json`, 'utf8'));
+  for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
+}
 console.log('ok');

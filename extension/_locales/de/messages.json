@@ -17,6 +17,12 @@
   "verdict_error": {
     "message": "Peeky konnte diese E-Mail nicht prüfen"
   },
+  "verdict_commercial": {
+    "message": "Newsletter oder Massenmail — nichts Beunruhigendes"
+  },
+  "verdict_spam": {
+    "message": "Wahrscheinlich Spam"
+  },
   "seeWhy": {
     "message": "Warum?"
   },
@@ -28,6 +34,9 @@
   },
   "f_auth_unknown": {
     "message": "Wir konnten nicht bestätigen, wer diese E-Mail wirklich gesendet hat"
+  },
+  "f_auth_unaligned": {
+    "message": "Signiert wurde sie von $1, nicht von $2, der angezeigten Adresse"
   },
   "f_spf_fail": {
     "message": "Sie wurde von einem Server gesendet, der für diese Adresse nicht senden darf"
@@ -242,6 +251,9 @@
   "f_credentials": {
     "message": "Sie fordert dich auf, dich anzumelden oder persönliche oder Zahlungsdaten zu bestätigen"
   },
+  "f_recipient_in_subject": {
+    "message": "Der Betreff enthält Ihre eigene Adresse $1: Phishing-Kits tun das, um eine Mitteilung zu Ihrem Postfach vorzutäuschen"
+  },
   "f_secrecy": {
     "message": "Sie bittet um Diskretion oder will verhindern, dass du bei anderen nachfragst"
   },
@@ -274,6 +286,12 @@
   },
   "f_callback_scam": {
     "message": "Sie fordert dich auf, $1 wegen einer Abbuchung oder eines Abos anzurufen: So stehlen Betrüger per Telefon"
+  },
+  "f_commercial": {
+    "message": "Newsletter oder Massenmail (Sie können sich über den Link abmelden)"
+  },
+  "f_spam": {
+    "message": "Massenmail von einem Absender, den wir nicht überprüfen konnten: wahrscheinlich Spam"
   },
   "f_custom_keyword": {
     "message": "Sie enthält eines deiner Warn-Stichwörter: $1"

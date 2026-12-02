@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test.js"
+    "test": "node test.js",
+    "corpus": "node scripts/corpus.mjs"
   },
   "license": "MPL-2.0"
 }

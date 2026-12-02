@@ -3,13 +3,13 @@ import { db } from './db.js';
 
 // Every check Peeky runs, grouped as shown in Settings → Detections. "ok" checks (positive signals) are on/off only.
 const GROUPS = {
-  grp_identity: ['auth_ok', 'auth_unknown', 'spf_fail', 'dkim_fail', 'dmarc_fail', 'dmarc_missing', 'forwarded', 'bimi_ok', 'from_missing', 'own_message'],
+  grp_identity: ['auth_ok', 'auth_unknown', 'auth_unaligned', 'spf_fail', 'dkim_fail', 'dmarc_fail', 'dmarc_missing', 'forwarded', 'bimi_ok', 'from_missing', 'own_message'],
   grp_headers: ['return_path', 'reply_to', 'received_time', 'slow_transit', 'date_future', 'date_missing', 'msgid_missing', 'bulk_tool', 'web_script'],
   grp_brand: ['brand_spoof', 'brand_ok', 'display_spoof', 'sender_lookalike', 'from_lookalike'],
   grp_links: ['link_mismatch', 'link_ip', 'link_brand_lookalike', 'link_lookalike', 'link_shortener', 'link_free_host'],
   grp_attachments: ['attachment', 'attachment_double', 'attachment_rtlo', 'attachment_fake_program', 'attachment_fake_html', 'attachment_fake_archive'],
-  grp_content: ['urgency', 'threat', 'credentials', 'secrecy', 'payment_change', 'gift_card_scam', 'sextortion', 'crypto_address',
-    'zero_width', 'zero_width_text', 'hidden_text', 'fake_reply', 'image_only', 'callback_scam', 'custom_keyword'],
+  grp_content: ['urgency', 'threat', 'credentials', 'recipient_in_subject', 'secrecy', 'payment_change', 'gift_card_scam', 'sextortion', 'crypto_address',
+    'commercial', 'spam', 'zero_width', 'zero_width_text', 'hidden_text', 'fake_reply', 'image_only', 'callback_scam', 'custom_keyword'],
   grp_context: ['blocked_sender', 'trusted_sender', 'vip_spoof', 'colleague_spoof', 'first_contact'],
   grp_ai: ['ai_intent'],
 };

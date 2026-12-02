@@ -17,6 +17,12 @@
   "verdict_error": {
     "message": "Peeky nie mógł sprawdzić tego e-maila"
   },
+  "verdict_commercial": {
+    "message": "To wygląda na newsletter lub wysyłkę masową — nic niepokojącego"
+  },
+  "verdict_spam": {
+    "message": "Prawdopodobnie spam"
+  },
   "seeWhy": {
     "message": "Dlaczego?"
   },
@@ -28,6 +34,9 @@
   },
   "f_auth_unknown": {
     "message": "Nie udało się potwierdzić, kto naprawdę wysłał ten e-mail"
+  },
+  "f_auth_unaligned": {
+    "message": "Podpisał ją $1, a nie $2, wyświetlany adres"
   },
   "f_spf_fail": {
     "message": "Wysłano go z serwera, który nie ma prawa wysyłać w imieniu tego adresu"
@@ -242,6 +251,9 @@
   "f_credentials": {
     "message": "Prosi o zalogowanie się lub potwierdzenie danych osobowych lub płatniczych"
   },
+  "f_recipient_in_subject": {
+    "message": "Temat zawiera Twój własny adres $1: zestawy phishingowe tak robią, by udawać powiadomienie o Twojej skrzynce"
+  },
   "f_secrecy": {
     "message": "Prosi o dyskrecję lub próbuje powstrzymać Cię przed sprawdzeniem u innych"
   },
@@ -274,6 +286,12 @@
   },
   "f_callback_scam": {
     "message": "Prosi o telefon pod $1 w sprawie obciążenia lub subskrypcji: tak oszuści kradną przez telefon"
+  },
+  "f_commercial": {
+    "message": "Newsletter lub wysyłka masowa (możesz się wypisać przez jej link)"
+  },
+  "f_spam": {
+    "message": "Wysyłka masowa od nadawcy, którego nie udało się zweryfikować: prawdopodobnie spam"
   },
   "f_custom_keyword": {
     "message": "Zawiera jedno z Twoich słów alarmowych: $1"

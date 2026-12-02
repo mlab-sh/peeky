@@ -27,7 +27,8 @@ export function localize(report, t, settings) {
   return {
     verdict,
     theme: settings.theme || 'light',
-    title: t('verdict_' + verdict),
+    // Newsletters / ads get their own title when nothing else is wrong, and unverifiable mass mail is called spam.
+    title: t(report?.kind === 'commercial' && verdict === 'ok' ? 'verdict_commercial' : report?.kind === 'spam' && verdict === 'suspect' ? 'verdict_spam' : 'verdict_' + verdict),
     seeWhy: t('seeWhy'),
     hidden: verdict === 'ok' && !settings.showSafe,
     // args starting with "@" are message keys (e.g. the AI's intent), translated too.
