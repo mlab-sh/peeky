@@ -362,6 +362,7 @@ assert.equal(linkFindings('<p>PayPal lance une nouvelle offre.</p><a href="https
 const GMAIL_OK = 'Authentication-Results: mx.google.com; dkim=pass header.i=@gmail.com; spf=pass smtp.mailfrom=r@gmail.com; dmarc=pass header.from=gmail.com';
 const pitch = 'Hi mlab-sh,\n\nCame across postmortem this week and read through it. Getting projects like this in front of people is what I do. I noticed a few more things like that. Want them? Just reply yes.\n\nRober M';
 const cold = mail({ from: 'Robert Miles <robertmiles19941@gmail.com>', subject: 'I read postmortem like a stranger would', body: pitch, headers: [GMAIL_OK] }, { context: { seen: null } });
+assert.equal(lvl(mail({ from: 'X <x@pm.me>', headers: ['Authentication-Results: mx.google.com; dkim=pass header.i=@pm.me; dmarc=pass header.from=pm.me'] }), 'auth_freemail'), 'info'); // Proton short domain
 assert.equal(lvl(cold, 'auth_ok'), 'none'); assert.deepEqual(cold.findings.find(f => f.code === 'auth_freemail')?.args, ['gmail.com']); // not "identity confirmed"
 assert.equal(lvl(cold, 'cold_outreach'), 'warn'); assert.equal(cold.kind, 'spam'); assert.equal(localize(cold, t, {}).title, en.verdict_spam.message);
 assert.equal(lvl(mail({ from: 'Robert <r@gmail.com>', body: pitch, headers: [GMAIL_OK] }, { context: { seen: {} } }), 'cold_outreach'), 'none'); // someone you already talk to
@@ -376,4 +377,13 @@ for (const lang of Object.keys(LANGS)) {
   const msgs = JSON.parse(readFileSync(`extension/_locales/${lang}/messages.json`, 'utf8'));
   for (const k of ['f_commercial', 'f_spam', 'f_auth_unaligned', 'f_recipient_in_subject', 'f_freemail_impersonation', 'f_cold_outreach', 'f_gmail_spam', 'tag_spam', 'tag_commercial', 'f_auth_freemail', 'f_link_script', 'f_link_userinfo', 'f_link_brand_path', 'verdict_commercial', 'verdict_spam']) assert.ok(msgs[k], `${lang}: ${k}`);
 }
+// In-email highlighting: the exact words behind alerts, risky links, and the setting
+const hl = mail({ headers: [], body: 'Nos coordonnées bancaires ont changé, merci de régler sous 24 heures sur FR76 3000 6000 0112 3456 7890 189.' });
+const hv = localize(hl, t, {});
+assert.ok(hv.highlight);
+assert.deepEqual(hv.marks.map(m => m.text), ['sous 24 heures', 'nos coordonnées bancaires ont changé', 'FR7630006000011234567890189']);
+assert.ok(hv.marks.every(m => m.reason && ['warn', 'high'].includes(m.level))); assert.equal(hv.marks[2].loose, true);
+assert.deepEqual(localize(hl, t, { highlight: false }).marks, []);
+assert.deepEqual(localize(mail({ body: 'Merci de répondre sous 24 heures.' }, { context: { seen: {} } }), t, {}).marks, []); // notes aren't highlighted
+assert.deepEqual(localize(guardMail, t, { linkGuard: 'off' }).flagged.map(r => r.host), ['paypa1.com']); // framed even without the click warning
 console.log('ok');

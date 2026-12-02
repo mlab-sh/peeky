@@ -45,7 +45,7 @@ async function check(msgEl) {
   const key = id + (spam ? ':spam' : ''); // marked "not spam" later: analyzed again, not served the spam verdict
   // Already analyzed recently: show the verdict at once, no download, no new analysis.
   const cached = await chrome.runtime.sendMessage({ cached: key });
-  if (cached) { guard(msgEl, cached); if (!cached.hidden) msgEl.before(peekyReport(cached)); return; }
+  if (cached) { guard(msgEl, cached); highlight(msgEl, cached); if (!cached.hidden) msgEl.before(peekyReport(cached)); return; }
   const loader = peekyReport(await chrome.runtime.sendMessage({ checking: true }));
   // Inside the message Gmail lays children out side by side; as a sibling the card spans the full width above it.
   msgEl.before(loader);
@@ -53,7 +53,22 @@ async function check(msgEl) {
   try { raw = await fetchRaw(id); } catch (e) { console.warn(e); }
   const view = await chrome.runtime.sendMessage({ raw, self: accountEmail(), spam, record: true, cacheKey: key });
   guard(msgEl, view);
+  highlight(msgEl, view);
   if (!view || view.hidden) loader.remove(); else loader.replaceWith(peekyReport(view));
+}
+
+// ---- Highlighting inside the email ----
+// The body (.a3s) only exists once a message is expanded: collapsed ones in a thread wait for the next DOM change.
+const toHighlight = new Map(); // message element → view
+function highlight(msgEl, view) {
+  if (!view?.highlight || !(view.flagged?.length || view.marks?.length)) return;
+  const body = msgEl.querySelector('.a3s');
+  if (!body) { toHighlight.set(msgEl, view); return; }
+  toHighlight.delete(msgEl);
+  peekyHighlight(body, view, a => {
+    const href = a.getAttribute('href');
+    return view.flagged.find(r => sameHref(href, r.href) || destHost(href) === r.host);
+  });
 }
 
 // ---- Warning page on risky links ----
@@ -93,5 +108,6 @@ new MutationObserver(() => {
   setTimeout(() => {
     scheduled = false;
     for (const m of document.querySelectorAll('[data-message-id^="#msg-"]')) if (!done.has(m)) check(m);
+    for (const [m, view] of toHighlight) if (m.isConnected) highlight(m, view); else toHighlight.delete(m);
   }, 300);
 }).observe(document.body, { childList: true, subtree: true });

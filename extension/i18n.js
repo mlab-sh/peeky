@@ -11,7 +11,7 @@ export function detectLang() {
 }
 
 export async function getSettings() {
-  const s = await chrome.storage.sync.get({ lang: '', showSafe: true, theme: 'light', expert: false, ai: false, cacheHours: 24, linkGuard: 'all', rules: { levels: {} } });
+  const s = await chrome.storage.sync.get({ lang: '', showSafe: true, highlight: true, theme: 'light', expert: false, ai: false, cacheHours: 24, linkGuard: 'all', rules: { levels: {} } });
   return { ...s, lang: LANGS[s.lang] ? s.lang : detectLang() };
 }
 
@@ -24,6 +24,8 @@ export async function loadT(lang) {
 export function localize(report, t, settings) {
   const text = f => t('f_' + f.code, f.args.map(a => a.startsWith?.('@') ? t(a.slice(1)) : a));
   const verdict = report ? report.verdict : 'error';
+  const riskyLinks = (report?.riskyLinks || [])
+    .map(r => ({ href: r.href, host: r.host, level: r.findings.some(f => f.level === 'high') ? 'high' : 'warn', reasons: r.findings.map(text) }));
   const titleKey = report?.kind === 'commercial' && verdict === 'ok' ? 'verdict_commercial'
     : report?.kind === 'spam' && verdict === 'suspect' ? 'verdict_spam' : 'verdict_' + verdict;
   return {
@@ -38,9 +40,15 @@ export function localize(report, t, settings) {
     // args starting with "@" are message keys (e.g. the AI's intent), translated too.
     findings: (report?.findings || []).map(f => ({ level: f.level, text: text(f) })),
     // Links that get a warning page when clicked (Settings: alerts and strong alerts / strong only / off).
-    risky: settings.linkGuard === 'off' ? [] : (report?.riskyLinks || [])
-      .map(r => ({ href: r.href, host: r.host, level: r.findings.some(f => f.level === 'high') ? 'high' : 'warn', reasons: r.findings.map(text) }))
-      .filter(r => settings.linkGuard !== 'high' || r.level === 'high'),
+    risky: settings.linkGuard === 'off' ? [] : riskyLinks.filter(r => settings.linkGuard !== 'high' || r.level === 'high'),
+    // Links framed in the email: every risky one, whatever the click-warning setting.
+    flagged: settings.highlight === false ? [] : riskyLinks,
+    // In-email highlighting: risky links (above) and the exact words behind each alert, with the alert's text on hover.
+    highlight: settings.highlight !== false,
+    marks: settings.highlight === false ? [] : (report?.marks || []).map(m => {
+      const f = report.findings.find(x => x.code === m.code && (x.level === 'warn' || x.level === 'high'));
+      return f && { text: m.text, loose: !!m.loose, level: f.level, reason: text(f) };
+    }).filter(Boolean),
     guard: { title: t('guard_title'), dest: t('guard_dest'), back: t('guard_back'), open: t('guard_open') },
     ...(settings.expert && report && { detailsTitle: t('expert_details'), details: detailRows(report.details) }),
   };

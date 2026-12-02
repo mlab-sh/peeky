@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "Désactivé, Peeky ne se manifeste que si quelque chose cloche."
   },
+  "opt_highlight": {
+    "message": "Surligner ce qui est suspect dans l'e-mail"
+  },
+  "opt_highlight_hint": {
+    "message": "Les liens à risque sont encadrés et les mots en cause soulignés ; survolez-les pour savoir pourquoi."
+  },
   "setup_done": {
     "message": "C'est prêt"
   },

@@ -44,7 +44,7 @@ $('lang').value = settings.lang;
 $('lang').addEventListener('change', async () => { await save({ lang: $('lang').value }); t = await loadT(settings.lang); renderAll(); });
 $('theme').value = settings.theme;
 $('theme').addEventListener('change', async () => { await save({ theme: $('theme').value }); applyTexts(); });
-for (const key of ['showSafe', 'expert']) {
+for (const key of ['showSafe', 'highlight', 'expert']) {
   $(key).checked = settings[key];
   $(key).addEventListener('change', () => save({ [key]: $(key).checked }));
 }

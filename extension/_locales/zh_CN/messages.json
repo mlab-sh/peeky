@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "关闭后，Peeky 只会在发现问题时提醒你。"
   },
+  "opt_highlight": {
+    "message": "在邮件中突出显示可疑内容"
+  },
+  "opt_highlight_hint": {
+    "message": "有风险的链接会被框出，触发警报的文字会加下划线；将鼠标悬停其上即可查看原因。"
+  },
   "setup_done": {
     "message": "一切就绪"
   },

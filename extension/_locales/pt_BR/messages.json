@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "Desativado, o Peeky só avisa quando algo parece errado."
   },
+  "opt_highlight": {
+    "message": "Destacar o que é suspeito no e-mail"
+  },
+  "opt_highlight_hint": {
+    "message": "Links arriscados ficam emoldurados e as palavras envolvidas sublinhadas; passe o mouse para ver o motivo."
+  },
   "setup_done": {
     "message": "Tudo pronto"
   },

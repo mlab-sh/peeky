@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "Als dit uit staat, laat Peeky alleen van zich horen als er iets mis lijkt."
   },
+  "opt_highlight": {
+    "message": "Verdachte delen in de e-mail markeren"
+  },
+  "opt_highlight_hint": {
+    "message": "Riskante links worden omkaderd en de betrokken woorden onderstreept; beweeg erover om te zien waarom."
+  },
   "setup_done": {
     "message": "Klaar"
   },

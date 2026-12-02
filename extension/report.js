@@ -164,3 +164,112 @@ globalThis.peekyGuard = function (view, risk, href) {
   document.body.append(host);
   back.focus();
 };
+
+// In-email highlighting: risky links get a red (strong alert) or amber (alert) frame, and the exact words behind an
+// alert (urgency, IBAN, "just reply yes"…) are underlined. Hovering or focusing one shows why, in a small bubble.
+// riskOf(a) says whether a link is one of the risky ones (the Gmail page knows how Gmail rewrites links).
+globalThis.peekyHighlight = (() => {
+  const COLORS = { high: ['#DC2626', 'rgb(220 38 38 / .10)'], warn: ['#D97706', 'rgb(217 119 6 / .12)'] };
+  const why = new WeakMap(); // highlighted element → { level, reasons }
+  let tip, tipRoot, theme = 'light';
+
+  function bubble() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.style.cssText = 'position:fixed;z-index:2147483646;pointer-events:none;display:none';
+    tipRoot = tip.attachShadow({ mode: 'closed' });
+    tipRoot.append(Object.assign(document.createElement('style'), { textContent: `
+      .b { --bg: #fff; --text: #191918; --body: #37352F; --line: rgb(0 0 0 / .12); max-width: 340px; padding: 10px 12px; border-radius: 10px;
+        background: var(--bg); color: var(--body); border: 1px solid var(--line); box-shadow: 0 6px 24px rgb(0 0 0 / .14);
+        font: 13px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+      .b.dark { --bg: #2B2B2B; --text: #F1F1EF; --body: #D3D3D1; --line: rgb(255 255 255 / .12); }
+      .h { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--c); margin-bottom: 4px; }
+      .d { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+      ul { margin: 0; padding: 0 0 0 14px; } li + li { margin-top: 3px; }` }));
+    document.body.append(tip);
+  }
+  function show(el) {
+    const info = why.get(el);
+    if (!info) return;
+    bubble();
+    const box = Object.assign(document.createElement('div'), { className: `b ${theme === 'dark' ? 'dark' : ''}` });
+    box.style.setProperty('--c', COLORS[info.level][0]);
+    const head = Object.assign(document.createElement('div'), { className: 'h' });
+    head.append(Object.assign(document.createElement('span'), { className: 'd' }), 'Peeky');
+    const ul = document.createElement('ul');
+    for (const r of info.reasons) ul.append(Object.assign(document.createElement('li'), { textContent: r }));
+    box.append(head, ul);
+    tipRoot.replaceChildren(tipRoot.firstChild, box);
+    tip.style.display = 'block';
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
+    tip.style.top = `${r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8}px`;
+  }
+  const hide = () => { if (tip) tip.style.display = 'none'; };
+  const target = e => e.target.closest?.('[data-peeky]');
+  for (const [on, off] of [['mouseover', 'mouseout'], ['focusin', 'focusout']]) {
+    document.addEventListener(on, e => { const el = target(e); if (el) show(el); }, true);
+    document.addEventListener(off, e => { if (target(e)) hide(); }, true);
+  }
+  addEventListener('scroll', hide, true);
+
+  const paint = (el, level, reasons, link) => {
+    const [line, tint] = COLORS[level];
+    el.dataset.peeky = level;
+    el.style.setProperty('background-color', tint, 'important');
+    if (link) {
+      el.style.setProperty('outline', `2px solid ${line}`, 'important');
+      el.style.setProperty('outline-offset', '2px');
+      el.style.setProperty('border-radius', '3px');
+    } else {
+      el.style.setProperty('box-shadow', `inset 0 -2px 0 ${line}`, 'important');
+      el.style.setProperty('border-radius', '2px');
+      el.style.cursor = 'help';
+    }
+    why.set(el, { level, reasons });
+  };
+
+  // Phrases as written, tolerant to case, spacing and typographic apostrophes; IBANs / wallets / phones ignore separators.
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+  const pattern = m => m.loose
+    ? [...m.text].map(esc).join('[\\s.\\-()]*')
+    : (CJK.test(m.text) ? '' : '(?<![\\p{L}\\p{N}])') + esc(m.text).replace(/\s+/g, '[\\s\\u00a0]+').replace(/['’]/g, "['’]") + (CJK.test(m.text) ? '' : '(?![\\p{L}\\p{N}])');
+
+  function markText(body, marks) {
+    if (!marks.length) return;
+    const re = new RegExp(marks.map(m => `(${pattern(m)})`).join('|'), 'giu');
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest('script,style,[data-peeky]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let budget = 200; // ponytail: cap on wrapped matches per email, so a pathological email can't freeze Gmail
+    for (let node of nodes) {
+      re.lastIndex = 0;
+      let m;
+      while (budget > 0 && (m = re.exec(node.data))) {
+        const mark = marks[m.slice(1).findIndex(Boolean)];
+        const hit = node.splitText(m.index);
+        node = hit.splitText(m[0].length);
+        const span = document.createElement('span');
+        hit.replaceWith(span);
+        span.append(hit);
+        paint(span, mark.level, [mark.reason]);
+        re.lastIndex = 0;
+        budget--;
+      }
+    }
+  }
+
+  return (body, view, riskOf) => {
+    theme = view.theme || 'light';
+    if (!view.highlight || body.dataset.peekyDone) return;
+    body.dataset.peekyDone = '1';
+    for (const a of body.querySelectorAll('a[href]')) {
+      const risk = riskOf(a);
+      if (risk) paint(a, risk.level, risk.reasons, true);
+    }
+    markText(body, view.marks || []);
+  };
+})();

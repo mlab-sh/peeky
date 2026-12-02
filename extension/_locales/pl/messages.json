@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "Gdy wyłączone, Peeky odzywa się tylko, gdy coś jest nie tak."
   },
+  "opt_highlight": {
+    "message": "Wyróżniaj podejrzane elementy w wiadomości"
+  },
+  "opt_highlight_hint": {
+    "message": "Ryzykowne linki są obramowane, a słowa, które wywołały alert, podkreślone; najedź na nie, by zobaczyć dlaczego."
+  },
   "setup_done": {
     "message": "Gotowe"
   },

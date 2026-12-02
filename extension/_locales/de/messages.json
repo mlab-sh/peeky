@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "Wenn aus, meldet sich Peeky nur, wenn etwas nicht stimmt."
   },
+  "opt_highlight": {
+    "message": "Verdächtiges in der E-Mail hervorheben"
+  },
+  "opt_highlight_hint": {
+    "message": "Riskante Links werden umrahmt und die betroffenen Wörter unterstrichen; zeigen Sie darauf, um den Grund zu sehen."
+  },
   "setup_done": {
     "message": "Alles bereit"
   },

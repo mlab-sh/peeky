@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "When off, Peeky only speaks up when something looks wrong."
   },
+  "opt_highlight": {
+    "message": "Highlight what's suspicious inside the email"
+  },
+  "opt_highlight_hint": {
+    "message": "Risky links are framed and the words behind an alert underlined; hover them to see why."
+  },
   "setup_done": {
     "message": "You're all set"
   },

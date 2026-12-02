@@ -113,6 +113,12 @@
   "setup_showSafe_hint": {
     "message": "オフにすると、問題がありそうなときだけ Peeky が知らせます。"
   },
+  "opt_highlight": {
+    "message": "メール内の疑わしい部分を強調表示"
+  },
+  "opt_highlight_hint": {
+    "message": "危険なリンクは枠で囲まれ、警告の原因となった語句に下線が引かれます。マウスを重ねると理由が表示されます。"
+  },
   "setup_done": {
     "message": "準備完了"
   },

@@ -328,6 +328,8 @@ const CRED_WORDS = ['login', 'log in', 'sign in', 'signin', 'connexion', 'connec
 // self: the mailbox owner's address, if known. Lets us recognize the user's own sent mail.
 // ---- Content helpers ------------------------------------------------------------------------------------------------
 const PHRASES = Object.fromEntries(Object.entries(PHRASE_LISTS).map(([k, v]) => [k, [...new Set(v.map(skeleton))]]));
+// Back from the compared form to the phrase as written, so the Gmail page can find it in the email and highlight it.
+const ORIGINAL = new Map(Object.values(PHRASE_LISTS).flat().map(p => [skeleton(p), p]));
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const ZERO_WIDTH_ALL = /[​-‍⁠﻿­]/g;
 const ZERO_WIDTH_IN_WORD = /\p{L}[​-‍⁠﻿­]+\p{L}/gu;
@@ -336,7 +338,11 @@ const HIDDEN_BLOCK = /<(div|span|p|td|font|a)\b[^>]*style\s*=\s*["'][^"']*(?:dis
 const FREEMAIL = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'outlook.fr', 'hotmail.com', 'hotmail.fr', 'live.com',
   'live.fr', 'msn.com', 'yahoo.com', 'yahoo.fr', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'proton.me', 'protonmail.com',
   'gmx.com', 'gmx.de', 'gmx.fr', 'web.de', 'mail.com', 'laposte.net', 'orange.fr', 'wanadoo.fr', 'free.fr', 'sfr.fr',
-  'yandex.ru', 'mail.ru', 'qq.com', '163.com', '126.com', 'naver.com']);
+  'yandex.ru', 'mail.ru', 'qq.com', '163.com', '126.com', 'naver.com', 'pm.me', 'protonmail.ch', 'tutanota.com', 'tutanota.de',
+  'tuta.io', 'tuta.com', 'zoho.com', 'zohomail.eu', 'yandex.com', 'ya.ru', 'gmx.net', 'gmx.at', 'gmx.ch', 'hotmail.co.uk', 'hotmail.de',
+  'hotmail.es', 'hotmail.it', 'outlook.de', 'outlook.es', 'outlook.it', 'live.co.uk', 'yahoo.co.uk', 'yahoo.de', 'yahoo.es',
+  'yahoo.it', 'yahoo.co.jp', 'ymail.com', 'rocketmail.com', 'libero.it', 'seznam.cz', 'rambler.ru', 'fastmail.com', 'hey.com',
+  'mailfence.com', 'posteo.de', 'web.de', 'freenet.de', 'wp.pl', 'o2.pl', 'onet.pl', 'interia.pl', 'uol.com.br', 'bol.com.br']);
 // A free personal mailbox whose display name is nothing but a department or a service: "Mailbox Notice",
 // "Webmail Care Team", "IT Support". A person's name never consists only of these words.
 const ROLE_WORDS = new Set(['notice', 'notices', 'notification', 'notifications', 'alert', 'alerts', 'mailbox', 'mail', 'email', 'e',
@@ -783,10 +789,30 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   const massSpam = !confirmed && (marketing || unsubLink) && flag('warn', 'spam');
   const kind = massSpam || coldFlag || gmailSpam ? 'spam' : confirmed && marketing && flag('info', 'commercial') ? 'commercial' : null;
 
+  // The words behind each content alert, to highlight them in the email (only for alerts, after trust and settings).
+  const evidence = [
+    ['urgency', urgency], ['threat', hits(PHRASES.threat)], ['secrecy', secrecy],
+    ['credentials', [...hits(PHRASES.credentials), ...(marketing ? [] : hits(PHRASES.mailboxLure))]],
+    ['payment_change', hits(PHRASES.paymentChange)], ['payment_change', ibans, true],
+    ['gift_card_scam', [...hits(PHRASES.giftCard), ...hits(PHRASES.giftAsk)]],
+    ['sextortion', hits(PHRASES.sextortion)], ['sextortion', wallets, true], ['crypto_address', wallets, true],
+    ['callback_scam', hits(PHRASES.subscription)], ['callback_scam', phone ? [phone] : [], true],
+    ['cold_outreach', cold], ['custom_keyword', (context.keywords || []).filter(Boolean)],
+  ];
+
   // A verified sender the user trusts: everything becomes a note, except what stays dangerous even from a real
   // (possibly hacked) account.
   if (trustedConfirmed) for (const f of findings) if ((f.level === 'warn' || f.level === 'high') && !KEEP_FOR_TRUSTED.has(f.code)) f.level = 'info';
   const { score, verdict } = scoreOf(findings);
+  // loose: IBANs / wallets / phone numbers, which the email may space or punctuate differently.
+  const marks = [];
+  for (const [code, list, loose] of evidence) {
+    if (!findings.some(f => f.code === code && (f.level === 'warn' || f.level === 'high'))) continue;
+    for (const p of list) {
+      const t = loose ? p : ORIGINAL.get(p) ?? p;
+      if (marks.length < 40 && !marks.some(m => m.text === t)) marks.push({ code, text: t, ...(loose && { loose: true }) });
+    }
+  }
   // Only links that ended up as an alert (after the user's levels and trust) get the warning page.
   const riskyLinks = risky.map(r => ({ href: r.href, host: r.host, findings: r.findings.filter(f => f.level === 'warn' || f.level === 'high') }))
     .filter(r => r.findings.length).slice(0, 50);
@@ -800,5 +826,5 @@ export function analyze(raw, { self = '', context = {}, rules = {} } = {}) {
   };
   // excerpt: what the optional local AI reads (never leaves the computer either).
   const excerpt = `From: ${from.name} <${from.email}>\nSubject: ${subject}\n\n${text.replace(/\s+/g, ' ').slice(0, 2500)}`;
-  return { verdict, score, kind, findings, details, riskyLinks, excerpt, from: from.email, subject };
+  return { verdict, score, kind, findings, details, riskyLinks, marks, excerpt, from: from.email, subject };
 }
